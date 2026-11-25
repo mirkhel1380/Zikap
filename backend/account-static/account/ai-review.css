@@ -3,3 +3,7 @@
 .ai-availability-state{display:inline-flex;padding:7px 10px;margin-top:15px;border:1px solid #cfdded;border-radius:8px;font-size:11px;font-weight:700;color:#52627b;background:#f7f9fc}.ai-availability-state[data-state="ready"]{color:#1b5b42;background:#eef8f1;border-color:#cfe6d6}.ai-availability-state[data-state="paused"],.ai-availability-state[data-state="customer-limit"],.ai-availability-state[data-state="shared-limit"]{color:#79531d;background:#fff7e9;border-color:#ebdcc2}.ai-allowance .btn{margin-top:10px;white-space:normal}.ai-generate-panel button:disabled{opacity:.6;cursor:not-allowed}
 
 .ai-report-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ai-report-actions .btn{white-space:normal}@media(max-width:760px){.ai-findings-panel>.surface-heading{align-items:flex-start;flex-direction:column}.ai-report-actions{width:100%}.ai-report-actions .btn{flex:1 1 140px}}
+
+.ai-suggestion { min-width: 0; overflow-wrap: anywhere; }
+.ai-suggestion .ai-evidence { font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.ai-check-summary > div { min-width: 0; overflow-wrap: anywhere; }
