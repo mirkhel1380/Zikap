@@ -28,7 +28,7 @@ export function renderNotification(event,recipient,config) {
   copy='We received your request for '+packageName+'. Zikap will review the scope and timing before acceptance. Submitting this request has not charged you.';
  } else if(event.kind==='project_accepted'){
   subject='Zikap: your project request is accepted';title='Your request is accepted.';
-  copy='Your request for '+packageName+' was accepted. Review the agreed scope, timing and latest project update before continuing to the available payment step.';
+  copy='Your request for '+packageName+' was accepted. Check your project for the scope of work, timing and latest update.';
  } else if(event.kind==='report_ready'){
   subject='Zikap: a report is ready to review';title='Your report is ready.';
   copy='A specialist report for '+packageName+' was saved to your project. Open the latest version to read or download it, view recommendations and check your included clarification option.';
