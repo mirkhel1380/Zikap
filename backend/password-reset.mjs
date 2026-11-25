@@ -40,17 +40,23 @@ async function deliverCode(env, settings, email) {
   const saved = await env.DB.prepare('UPDATE customer_users SET recovery_hash=? WHERE id=? AND recovery_hash=?')
     .bind(record, user.id, user.recovery_hash).run();
   if (!saved.meta.changes) return;
+  let failure = 'PROVIDER_NETWORK';
   try {
     const response = await fetch('https://api.resend.com/emails', {
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
+      method:'POST', redirect:'manual', signal:AbortSignal.timeout(10000),
       headers:{Authorization:'Bearer ' + env.RESEND_API_KEY, 'Content-Type':'application/json'},
       body:JSON.stringify({from:'Zikap <' + settings.from + '>', to:[email], subject:'Your Zikap password reset code',
         text:'Your password reset code is ' + code + '. It expires in 10 minutes. If you did not request this code, you can ignore this email.'})
     });
-    if (!response.ok) throw new Error('Email delivery failed');
-  } catch {
+    if (!response.ok) {
+      failure = 'PROVIDER_HTTP_' + response.status;
+      throw new Error('Provider rejected the send');
+    }
+  } catch (error) {
+    if (error.name === 'TimeoutError' || error.name === 'AbortError') failure = 'PROVIDER_TIMEOUT';
+    console.error('Customer password reset:', failure);
     await env.DB.prepare("UPDATE customer_users SET recovery_hash='' WHERE id=? AND recovery_hash=?").bind(user.id, record).run();
-    throw new Error('Password reset email delivery failed');
+    return;
   }
 }
 
@@ -58,7 +64,7 @@ export async function requestReset(env, email, {ApiError, hash, waitUntil}) {
   const settings = emailSettings(env);
   if (!settings.enabled || !settings.valid) throw new ApiError('Email recovery is temporarily unavailable. Please try again later.', 503);
   if (await mailboxLimit(env.DB, await hash(email), 'send', 5)) {
-    const delivery = deliverCode(env, settings, email).catch(() => console.error('Customer password reset email delivery failed.'));
+    const delivery = deliverCode(env, settings, email).catch(() => console.error('Customer password reset: CHALLENGE_STORAGE_OR_GENERATION'));
     if (waitUntil) waitUntil(delivery);
     else await delivery;
   }
