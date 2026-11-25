@@ -1,6 +1,28 @@
 # Zikap remaining work
 
-Reviewed November 7, 2026 against repository main. English UI, original logo, GitHub Pages public site and separate Cloudflare customer/admin applications remain the product structure.
+Current verification updated November 25, 2026. Earlier dated entries below retain their original verification context. English UI, original logo, GitHub Pages public site and separate Cloudflare customer/admin applications remain the product structure.
+
+
+## Current verified state — November 25, 2026
+
+- The owner confirmed zikap.site and www open, contact/support mailboxes work, and the production administration portal reports transactional email Ready. The sandbox administration portal is a separate environment.
+- The owner received request-received and project-accepted emails from the production workflow.
+- In the sandbox, the owner completed a new Technical SEO Starter order, a simulated $29 Stripe payment, the accepted/in-progress/delivered workflow, and received the request, test-payment and report-ready notifications. The report was visible and downloadable in the customer workspace. Earlier sandbox refund and webhook replay checks were also reported successful.
+- Customer recovery now uses a six-digit emailed code with ten-minute expiry instead of downloaded recovery files. The owner confirmed receiving a sandbox code, resetting the password and signing in. The owner also confirmed receipt of a production recovery code. Password visibility buttons were checked in both states on the live sign-in page.
+- The owner ran a saved website check and generated AI explanations for source findings. After public canonical URLs and homepage links were corrected, a fresh check sampled three Zikap pages and raised zero findings. This result applies to that limited sample.
+- Public canonical/metadata/sitemap URLs use zikap.site. Source page addresses and evidence are included beside AI explanations in the code.
+- The latest mobile-related code changes wrap long AI evidence, use 16px input text at narrow widths, close mobile navigation after link selection and recognize the root homepage link. The navigation behavior checks passed.
+- A code check of 382 internal links across the home, pricing, services and three specialist pages found existing file/fragment destinations. A markup check of those pages and the customer account found no duplicate IDs, missing image alt attributes or unlabeled inputs. These checks do not establish live network responses or visual layout.
+
+## Remaining verification and operations
+
+1. Verify the latest deployed release visually at mobile widths, including the public header, pricing comparison, account forms and signed-in workspace. Browser inspection was blocked by the tool usage limit, so this remains open.
+2. Verify production publication of the latest receipt-email wording, AI evidence display, narrow-screen styles and navigation changes. GitHub commits alone do not prove runtime publication. Sandbox releases require their own deployment.
+3. Observe the first genuine customer live purchase, payment confirmation, webhook and corresponding project record. Sandbox tests and live readiness do not establish a completed live payment.
+4. For actual paid work, review the submitted scope, provide a dated customer update and deliver the service-specific findings. The sandbox sample report verified delivery mechanics.
+5. Account-deletion operations, broader retention controls, Search Console, live ranking/keyword data, CMS publishing and subscriptions remain separate future work requiring defined scope.
+
+The older activation and recovery-file notes below describe prior releases. Domain, email, AI explanation and customer email-recovery milestones above supersede those earlier pending items.
 
 ## Completed and verified
 
