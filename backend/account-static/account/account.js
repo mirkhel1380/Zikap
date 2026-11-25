@@ -25,7 +25,7 @@
  const billing=window.ZikapPayments.mount($('customer-payments'),{api,openProject,onError:sessionError});
  const accountSessions=window.ZikapSessions.mount($('account-sessions-panel'),{api,onError:sessionError});
  function authLock(busy){authBusy=busy;for(const control of $('auth').querySelectorAll('input,button'))control.disabled=busy;}
- function clearAuthSecrets(){for(const input of $('auth').querySelectorAll('input[type=password]'))input.value='';}
+ function clearAuthSecrets(){for(const input of $('auth').querySelectorAll('input[type=password],input[autocomplete=current-password],input[autocomplete=new-password]'))input.value='';}
  function errorText(e){return e.name==='TimeoutError'?'The request timed out. Please try again.':e.message||'Could not connect. Please try again.';}
  function hasRequestDraft(){return !!user&&(['website','pages','topic','market','goals'].some(key=>$('project-'+key).value.trim())||$('project-package').value!==requestBaseline.packageId||$('project-language').value!==requestBaseline.language||$('project-consent').checked);}
  function updateRequestDraft(){
@@ -53,7 +53,7 @@
   document.body.classList.remove('signed-in','sidebar-open');document.dispatchEvent(new Event('zikap-session-cleared'));user=null;epoch++;receiptReadVersion++;listVersion++;detailVersion++;pending=null;cursor=null;projects.clear();$('dashboard').hidden=true;$('logout').hidden=true;$('auth').hidden=false;
   for(const id of ['recent-projects','recent-updates','report-library','status-breakdown'])$(id).replaceChildren();$('profile-full-name').textContent='—';$('profile-email').textContent='—';$('profile-monogram').textContent='Z';setAccountTab('profile');$('greeting').textContent='Welcome back.';$('nav-unread-badge').hidden=true;$('unread-count').textContent='0';$('project-search').value='';$('project-filter').value='all';$('project-results').textContent='';$('project-list').replaceChildren();$('project-detail').replaceChildren();$('project-detail').hidden=true;
   requestBusy(false);resetRequestForm();$('project-message').textContent='';$('link-form').reset();$('link-message').textContent='';
-  document.querySelectorAll('input[type=password]').forEach(input=>{input.value='';});$('app-status').textContent=message;authMode('login');
+  document.querySelectorAll('input[type=password],input[autocomplete=current-password],input[autocomplete=new-password]').forEach(input=>{input.value='';});$('app-status').textContent=message;authMode('login');
  }
  document.addEventListener('zikap-account-expired',()=>clearAccount('Your session ended. Sign in to continue.'));
  function sessionError(e){if(e.status===401){clearAccount('Your session ended. Sign in to continue.');return true;}return false;}
