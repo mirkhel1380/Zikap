@@ -25,7 +25,7 @@ export function renderNotification(event,recipient,config) {
  let subject,title,copy;
  if(event.kind==='request_received'){
   subject='Zikap: your project request is received';title='Your next step starts here.';
-  copy='We received your request for '+packageName+'. Zikap will review the scope and timing before acceptance. Submitting this request has not charged you.';
+  copy='We received your request for '+packageName+'. Open your project to complete checkout or check its latest payment status. A separate confirmation email is sent when payment is recorded.';
  } else if(event.kind==='project_accepted'){
   subject='Zikap: your project request is accepted';title='Your request is accepted.';
   copy='Your request for '+packageName+' was accepted. Check your project for the scope of work, timing and latest update.';
