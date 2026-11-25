@@ -4,7 +4,7 @@
  const names={audit:'Technical SEO Starter',keywords:'Keyword Research Starter',onpage:'On-page SEO Starter',bundle:'SEO Starter Bundle'};
  const scopes={audit:'One website, up to 5 public URLs. A prioritized technical findings report and action checklist.',keywords:'25 curated keyword ideas for one topic, language and market; mapped to up to 5 pages. No live volume or difficulty data.',onpage:'Proposed metadata, content and internal-link improvements for up to 3 existing pages. No publishing or full article writing.',bundle:'Technical review of up to 5 URLs, 25 keyword ideas with a page map, and on-page briefs for up to 3 pages on the same website.'};
  const states={requested:'Request received',accepted:'Accepted',in_progress:'In progress',delivered:'Report delivered',revision_requested:'Revision requested',declined:'Declined'};
- let user=null,epoch=0,listVersion=0,cursor=null,pending=null,recoveryCode='',paymentTestMode=null,detailVersion=0,requestSubmitting=false,requestChecking=false,receiptReadVersion=0,authBusy=false,authRequestVersion=0,projectsReadState='loading',projectsHaveSnapshot=false,accountTab='profile',activeView='overview';
+ let user=null,epoch=0,listVersion=0,cursor=null,pending=null,paymentTestMode=null,detailVersion=0,requestSubmitting=false,requestChecking=false,receiptReadVersion=0,authBusy=false,authRequestVersion=0,projectsReadState='loading',projectsHaveSnapshot=false,accountTab='profile',activeView='overview';
  const revisionDrafts=window.ZikapRevisionDrafts.create();
  const intakeHandoff=window.ZikapIntake.create(location.search);
  const headerRefreshBusy=new Set();
@@ -24,7 +24,6 @@
  const nextSteps=window.ZikapNextSteps.mount($('customer-next-steps'),{openProject});
  const billing=window.ZikapPayments.mount($('customer-payments'),{api,openProject,onError:sessionError});
  const accountSessions=window.ZikapSessions.mount($('account-sessions-panel'),{api,onError:sessionError});
- const recoveryFile=window.ZikapRecoveryFile.mount({file:$('recover-file'),email:$('recover-email'),code:$('recover-code'),message:$('recover-file-message'),alive:()=>!user&&!authBusy&&!$('recover-form').hidden});
  function authLock(busy){authBusy=busy;for(const control of $('auth').querySelectorAll('input,button'))control.disabled=busy;}
  function clearAuthSecrets(){for(const input of $('auth').querySelectorAll('input[type=password]'))input.value='';}
  function errorText(e){return e.name==='TimeoutError'?'The request timed out. Please try again.':e.message||'Could not connect. Please try again.';}
@@ -41,30 +40,27 @@
  addEventListener('beforeunload',event=>{if(hasRequestDraft()||requestSubmitting||revisionDrafts.has()){event.preventDefault();event.returnValue='';}});
 
  function authMode(mode){
-  if(authBusy)return;recoveryFile.clear();clearAuthSecrets();
-  ['login','register','recover'].forEach(name=>{$(name+'-form').hidden=name!==mode;});
+  if(authBusy)return;clearAuthSecrets();$('recover-code').value='';$('recover-message').textContent='';$('reset-message').textContent='';
+  ['login','register','request-reset','recover'].forEach(name=>{$(name+'-form').hidden=name!==mode;});
   $('show-login').setAttribute('aria-pressed',String(mode==='login'));$('show-register').setAttribute('aria-pressed',String(mode==='register'));
  }
  function clearIntakeURL(){const url=new URL(location.href);for(const key of ['package','website','pages'])url.searchParams.delete(key);history.replaceState(null,'',url.pathname+url.search+url.hash);}
  function applyIntakeHandoff(){const intent=intakeHandoff.take();clearIntakeURL();if(!intent)return;if(intent.packageId){$('project-package').value=intent.packageId;requestBaseline.packageId=intent.packageId;}if(intent.website)$('project-website').value=intent.website;if(intent.pages)$('project-pages').value=intent.pages;scope();if(intent.packageId||intent.website)$('project-message').textContent='Your linked selection is ready. Review the package, current price and page URLs before submitting. Nothing has been submitted or charged.';}
  function clearAccount(message,{preserveInitialSelection=false}={}){
   if(!preserveInitialSelection){intakeHandoff.clear();clearIntakeURL();}$('intake-selection-notice').hidden=!intakeHandoff.hasSelection();
-  revisionDrafts.clearAll();authRequestVersion++;headerRefreshBusy.clear();activeView='overview';authLock(false);recoveryFile.clear();profileEditor.clear();$('profile-created-at').textContent='—';nextSteps.clear();projectsReadState='loading';projectsHaveSnapshot=false;
-  support.clear();billing.clear();accountSessions.clear();$('logout').disabled=false;for(const kind of ['password','recovery']){$(kind+'-form').querySelector('button[type=submit]').disabled=false;$(kind==='password'?'password-message':'code-message').textContent='';}closeReport();$('getting-started').hidden=true;document.title='My account | Zikap';$('report-search').value='';$('report-package').value='all';$('report-sort').value='updated';$('report-results').textContent='';
-  document.body.classList.remove('signed-in','sidebar-open');document.dispatchEvent(new Event('zikap-session-cleared'));user=null;epoch++;receiptReadVersion++;listVersion++;detailVersion++;pending=null;cursor=null;projects.clear();recoveryCode='';$('recovery-key').value='';$('recovery-box').hidden=true;$('dashboard').hidden=true;$('logout').hidden=true;$('auth').hidden=false;
+  revisionDrafts.clearAll();authRequestVersion++;headerRefreshBusy.clear();activeView='overview';authLock(false);profileEditor.clear();$('profile-created-at').textContent='—';nextSteps.clear();projectsReadState='loading';projectsHaveSnapshot=false;
+  support.clear();billing.clear();accountSessions.clear();$('logout').disabled=false;$('password-form').querySelector('button[type=submit]').disabled=false;$('password-message').textContent='';closeReport();$('getting-started').hidden=true;document.title='My account | Zikap';$('report-search').value='';$('report-package').value='all';$('report-sort').value='updated';$('report-results').textContent='';
+  document.body.classList.remove('signed-in','sidebar-open');document.dispatchEvent(new Event('zikap-session-cleared'));user=null;epoch++;receiptReadVersion++;listVersion++;detailVersion++;pending=null;cursor=null;projects.clear();$('dashboard').hidden=true;$('logout').hidden=true;$('auth').hidden=false;
   for(const id of ['recent-projects','recent-updates','report-library','status-breakdown'])$(id).replaceChildren();$('profile-full-name').textContent='—';$('profile-email').textContent='—';$('profile-monogram').textContent='Z';setAccountTab('profile');$('greeting').textContent='Welcome back.';$('nav-unread-badge').hidden=true;$('unread-count').textContent='0';$('project-search').value='';$('project-filter').value='all';$('project-results').textContent='';$('project-list').replaceChildren();$('project-detail').replaceChildren();$('project-detail').hidden=true;
   requestBusy(false);resetRequestForm();$('project-message').textContent='';$('link-form').reset();$('link-message').textContent='';
   document.querySelectorAll('input[type=password]').forEach(input=>{input.value='';});$('app-status').textContent=message;authMode('login');
  }
  document.addEventListener('zikap-account-expired',()=>clearAccount('Your session ended. Sign in to continue.'));
  function sessionError(e){if(e.status===401){clearAccount('Your session ended. Sign in to continue.');return true;}return false;}
- function showRecovery(code){
-  recoveryCode=code;$('recovery-key').value=code;$('recovery-key').type='password';$('toggle-recovery').textContent='Show recovery code';$('toggle-recovery').setAttribute('aria-pressed','false');$('recovery-saved').checked=false;$('close-recovery').disabled=true;$('recovery-message').textContent='';$('recovery-box').hidden=false;reveal($('recovery-box'));
- }
  async function enter(data){
-  recoveryFile.clear();clearAuthSecrets();profileEditor.clear();$('profile-created-at').textContent='—';projects.clear();nextSteps.clear();projectsReadState='loading';projectsHaveSnapshot=false;document.body.classList.add('signed-in');user=data.user;epoch++;pending=null;billing.clear();accountSessions.clear();$('auth').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;$('app-status').textContent='Signed in. Your projects are available below.';
+  clearAuthSecrets();profileEditor.clear();$('profile-created-at').textContent='—';projects.clear();nextSteps.clear();projectsReadState='loading';projectsHaveSnapshot=false;document.body.classList.add('signed-in');user=data.user;epoch++;pending=null;billing.clear();accountSessions.clear();$('auth').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;$('app-status').textContent='Signed in. Your projects are available below.';
   $('profile-full-name').textContent=user.name;$('profile-email').textContent=user.email;$('profile-monogram').textContent=user.name.trim().slice(0,1).toUpperCase();setAccountTab('profile');$('greeting').textContent='Welcome back, '+user.name.split(/\s+/)[0]+'.';applyIntakeHandoff();$('intake-selection-notice').hidden=true;setView();updateRequestDraft();document.dispatchEvent(new Event('zikap-session-ready'));
-  if(data.recoveryKey)showRecovery(data.recoveryKey);await loadProjects();
+  await loadProjects();
   const params=new URLSearchParams(location.search),id=params.get('order');
   if(params.get('payment')==='return'&&/^[a-f0-9-]{36}$/.test(id||'')){try{await api('/orders/'+id+'/payment-status','POST',{});await loadProjects();await openProject(id);}catch(e){$('projects-message').textContent='Check your project payment status. '+errorText(e);}}
   if(params.get('payment')==='cancel')$('projects-message').textContent='Checkout was closed. Open your project to check its current payment status.';
@@ -85,24 +81,48 @@
  async function loadCatalog(){const version=++catalogReadVersion;currentCatalog=null;scope();try{const response=await fetch('/catalog',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error();const data=await response.json();if(!window.ZikapRequestValidation.validCatalog(data.services))throw Error();if(version!==catalogReadVersion)return;currentCatalog=data.services;}catch{if(version!==catalogReadVersion)return;currentCatalog=null;}for(const id of Object.keys(names)){const item=currentCatalog?.find(s=>s.id===id);$('project-package').querySelector('option[value="'+id+'"]').textContent=item?item.title+' / $'+item.price+' USD':names[id]+' / Price unavailable';}scope();}
  const reloadCatalog=button('Reload current package details');reloadCatalog.addEventListener('click',loadCatalog);$('package-scope').after(reloadCatalog);loadCatalog();
  $('intake-selection-notice').hidden=!intakeHandoff.hasSelection();scope();$('project-package').addEventListener('change',scope);
- ['login','register'].forEach(mode=>$('show-'+mode).addEventListener('click',()=>authMode(mode)));$('show-recover').addEventListener('click',()=>authMode('recover'));$('back-login').addEventListener('click',()=>authMode('login'));
- for(const mode of ['login','register','recover']){
+ ['login','register'].forEach(mode=>$('show-'+mode).addEventListener('click',()=>authMode(mode)));$('show-recover').addEventListener('click',()=>{$('reset-email').value=$('login-email').value;authMode('request-reset');$('reset-email').focus();});$('back-login').addEventListener('click',()=>authMode('login'));
+ $('reset-back').addEventListener('click',()=>authMode('login'));
+ $('request-another').addEventListener('click',()=>{authMode('request-reset');$('reset-email').focus();});
+ $('request-reset-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(authBusy)return;
+  const email=$('reset-email').value.trim(),version=++authRequestVersion;
+  authLock(true);$('reset-message').textContent='Requesting a code…';
+  try{
+   await api('/request-reset','POST',{email});
+   if(version!==authRequestVersion)return;
+   authLock(false);authMode('recover');
+   $('reset-instructions').textContent='If an account uses '+email+', a code will arrive in its inbox. Check spam too. The code expires in 10 minutes.';
+   $('recover-code').focus();
+  }catch(error){if(version===authRequestVersion)$('reset-message').textContent=errorText(error);}
+  finally{if(version===authRequestVersion)authLock(false);}
+ });
+ $('recover-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(authBusy)return;
+  const email=$('reset-email').value.trim(),version=++authRequestVersion;
+  authLock(true);$('recover-message').textContent='Resetting password…';
+  try{
+   await api('/recover','POST',{email,code:$('recover-code').value.trim(),password:$('recover-password').value});
+   if(version!==authRequestVersion)return;
+   authLock(false);authMode('login');$('login-email').value=email;
+   $('login-message').textContent='Password updated. Sign in with your new password.';$('login-password').focus();
+  }catch(error){if(version===authRequestVersion)$('recover-message').textContent=errorText(error);}
+  finally{if(version===authRequestVersion)authLock(false);}
+ });
+ for(const mode of ['login','register']){
   $(mode+'-form').addEventListener('submit',async event=>{
    event.preventDefault();if(authBusy)return;const version=++authRequestVersion,message=$(mode+'-message');
    const body={email:$(mode+'-email').value,password:$(mode+'-password').value};
    if(mode==='register'){body.name=$('register-name').value;body.consent=$('register-consent').checked;}
-   if(mode==='recover')body.recoveryKey=$('recover-code').value;
-   recoveryFile.clear();authLock(true);message.textContent=mode==='register'?'Creating your account…':'Checking your details…';
+   authLock(true);message.textContent=mode==='register'?'Creating your account…':'Checking your details…';
    try{const data=await api('/'+mode,'POST',body);if(version!==authRequestVersion)return;message.textContent='';await enter(data);}
    catch(e){if(version===authRequestVersion)message.textContent=errorText(e)+(mode==='register'&&!e.status?' If a request may have reached the server, try signing in before registering again.':'');}
    finally{if(version===authRequestVersion){authLock(false);clearAuthSecrets();}}
   });
  }
  $('logout').addEventListener('click',async()=>{const drafts=[hasRequestDraft()?'project request':null,support.hasDraft()?'support message':null,profileEditor.hasDraft()?'profile name':null,revisionDrafts.has()?'clarification request':null].filter(Boolean);if(drafts.length&&!confirm('Sign out and clear your '+drafts.join(' and ')+' draft? Any project request already received remains in My projects.'))return;const b=$('logout');b.disabled=true;$('workspace-logout').disabled=true;try{await api('/logout','POST',{});clearAccount('Signed out. Your projects remain in your account.');}catch(e){$('app-status').textContent='Could not confirm sign-out. '+errorText(e);}finally{b.disabled=false;$('workspace-logout').disabled=false;}});
- $('toggle-recovery').addEventListener('click',()=>{const show=$('recovery-key').type==='password';$('recovery-key').type=show?'text':'password';$('toggle-recovery').textContent=show?'Hide recovery code':'Show recovery code';$('toggle-recovery').setAttribute('aria-pressed',String(show));});
- $('download-recovery').addEventListener('click',()=>{if(!recoveryCode)return;download('zikap-account-recovery.txt','Zikap account recovery\nEmail: '+user.email+'\nRecovery code: '+recoveryCode+'\nSign in: https://zikap.m-mirkhel20.workers.dev/account/\n\nKeep this file private. This code can replace your password. Only the latest code works.');$('recovery-message').textContent='Download requested. Check your browser downloads and keep the file private.';});
- $('recovery-saved').addEventListener('change',()=>{$('close-recovery').disabled=!$('recovery-saved').checked;});
- $('close-recovery').addEventListener('click',()=>{if(!$('recovery-saved').checked)return;recoveryCode='';$('recovery-key').value='';$('recovery-box').hidden=true;const destination=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'overview';setView(destination);$(destination).focus();});
  function setAccountTab(value){
   if(!['profile','security','data'].includes(value))return;accountTab=value;
   for(const key of ['profile','security','data']){const selected=key===value;$(key==='profile'?'account-profile-panel':key==='security'?'account-security-panel':'account-data-panel').hidden=!selected;const tab=$('account-tab-'+key);tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;}
@@ -314,10 +334,15 @@
  });
  $('receipt-file').addEventListener('change',async event=>{const currentEpoch=epoch,version=++receiptReadVersion,file=event.target.files[0];if(!user||!file)return;const alive=()=>currentEpoch===epoch&&version===receiptReadVersion&&!!user;try{if(file.size>12000)throw new Error('Choose a Zikap receipt text file smaller than 12 KB.');const content=await file.text();if(!alive())return;const id=content.match(/^Order ID: ([a-f0-9-]{36})\r?$/m)?.[1],key=content.match(/^Private receipt key: ([a-f0-9-]{72})\r?$/m)?.[1];if(!id||!key)throw new Error('The file needs an Order ID and private receipt key.');$('link-id').value=id;$('link-key').value=key;$('link-message').textContent='Receipt opened. Choose Link project to connect it to this account.';}catch(e){if(alive())$('link-message').textContent=errorText(e);}finally{if(version===receiptReadVersion)event.target.value='';}});
  $('link-form').addEventListener('submit',async event=>{event.preventDefault();const submit=event.currentTarget.querySelector('button[type=submit]'),currentEpoch=epoch;submit.disabled=true;$('link-message').textContent='Checking your original receipt…';try{const data=await api('/orders/attach','POST',{orderId:$('link-id').value.trim(),receiptKey:$('link-key').value.trim()});if(currentEpoch!==epoch)return;$('link-key').value='';$('link-id').value='';$('link-message').textContent='Project linked. It is now available in My projects.';await loadProjects();if(currentEpoch===epoch)detail(data.order);}catch(e){if(currentEpoch===epoch&&!sessionError(e))$('link-message').textContent=errorText(e);}finally{submit.disabled=false;}});
- for(const kind of ['password','recovery'])$(kind+'-form').addEventListener('submit',async event=>{
-  event.preventDefault();const currentEpoch=epoch,submit=event.currentTarget.querySelector('button[type=submit]'),message=$(kind==='password'?'password-message':'code-message'),input=$(kind==='password'?'current-password':'recovery-password');submit.disabled=true;$('logout').disabled=true;message.textContent='Updating account security…';
-  try{const data=await api(kind==='password'?'/password':'/recovery-code','POST',{currentPassword:input.value,...(kind==='password'?{newPassword:$('new-password').value}:{})});if(currentEpoch!==epoch)return;if(kind==='password'){accountSessions.clear();accountSessions.ensureLoaded();}message.textContent=kind==='password'?'Password updated. Save your replacement recovery code.':'Your previous recovery code has been replaced.';showRecovery(data.recoveryKey);}
-  catch(e){if(currentEpoch===epoch&&!sessionError(e))message.textContent=errorText(e);}finally{if(currentEpoch===epoch){input.value='';if(kind==='password')$('new-password').value='';submit.disabled=false;$('logout').disabled=false;}}
+ $('password-form').addEventListener('submit',async event=>{
+  event.preventDefault();const currentEpoch=epoch,submit=event.currentTarget.querySelector('button[type=submit]'),message=$('password-message');
+  submit.disabled=true;$('logout').disabled=true;message.textContent='Updating password…';
+  try{
+   await api('/password','POST',{currentPassword:$('current-password').value,newPassword:$('new-password').value});
+   if(currentEpoch!==epoch)return;
+   accountSessions.clear();accountSessions.ensureLoaded();message.textContent='Password updated.';
+  }catch(e){if(currentEpoch===epoch&&!sessionError(e))message.textContent=errorText(e);}
+  finally{if(currentEpoch===epoch){$('current-password').value='';$('new-password').value='';submit.disabled=false;$('logout').disabled=false;}}
  });
  async function boot(){
   try{const status=await api('/status');paymentTestMode=status.paymentTestMode;if(!status.ready){$('app-status').textContent='Customer accounts are being prepared. Please return shortly. The free tools remain available.';return;}try{await enter(await api('/session'));}catch(e){if(e.status===401){clearAccount('Sign in or create an account to manage your projects.',{preserveInitialSelection:true});}else throw e;}}

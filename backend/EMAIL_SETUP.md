@@ -8,7 +8,7 @@ Four English HTML/plain-text notifications cover request received, project accep
 
 Templates match Zikap's navy/blue style. No reports, messages, names, website URLs, project briefs, passwords or private receipt keys are included. Only the project reference, package title or payment amount is specific to the project. Links are fixed public workspace addresses without automatic authentication. Linked orders notify the linked customer account; guest orders use the saved request email and receipt-based tracking.
 
-These are service notifications, not marketing. This feature does not verify account email addresses or provide email password resets. Existing recovery codes, authentication and request rate limits remain in force.
+These are service notifications, not marketing. Customer password resets use the same sender and key to deliver short-lived codes directly, independently of the order notification queue.
 
 ## Activation after domain setup
 

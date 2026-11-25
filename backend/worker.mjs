@@ -50,7 +50,7 @@ async function admin(req,env){
 }
 export default {async scheduled(controller,env,ctx){
   ctx.waitUntil(dispatchNotifications(env).catch(()=>{console.error('Notification queue processing failed.');}));
-},async fetch(req,env){
+},async fetch(req,env,ctx){
   const origin=req.headers.get('origin'),requestOrigin=new URL(req.url).origin;
   const allowedOrigin=origin!==null&&(origin===env.ALLOWED_ORIGIN||origin===env.CUSTOM_SITE_ORIGIN);
   const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'};
@@ -85,7 +85,7 @@ export default {async scheduled(controller,env,ctx){
     if(path==='/website-audit')return respond(await auditRoute(req,env,{ApiError,hash,jsonBody,rate}));
     if(path==='/stripe/webhook'&&req.method==='POST')return respond(await stripeWebhook(req,env,ApiError));
     if(path.startsWith('/account-api/')){
-      const result=await accountRoute(req,env,{ApiError,hash,text,jsonBody,rate,validateOrder,receipt});
+      const result=await accountRoute(req,env,{waitUntil:ctx?.waitUntil?.bind(ctx),ApiError,hash,text,jsonBody,rate,validateOrder,receipt});
       return respond(result.body,result.status,result.headers);
     }
     if(path==='/orders'&&req.method==='POST'){

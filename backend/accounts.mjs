@@ -4,7 +4,7 @@ import {customerPayments} from './customer-payments.mjs';
 import {customerExport} from './customer-export.mjs';
 import {quoteOrder,snapshotStatement,orderSnapshot,orderSnapshots} from './catalog.mjs';
 import {aiReviewRoute} from './ai-reviews.mjs';
-// First-party customer sessions. No email delivery or password-reset email service.
+import {requestReset,resetPassword} from './password-reset.mjs';
 import {paymentsReady,stripeConfigured,paymentSummaries,checkoutAllowed,checkout,reconcilePayment} from './payments.mjs';
 import {actionsReady,projectActions} from './actions.mjs';
 import {messagesReady,projectMessages,messageReadsReady,unreadCounts} from './messages.mjs';
@@ -45,11 +45,12 @@ export async function accountRoute(req,env,h){
  }
  async function startSession(user){
   const token=random(),now=Math.floor(Date.now()/1000);
-  await env.DB.batch([
+  const [,inserted]=await env.DB.batch([
    env.DB.prepare('DELETE FROM customer_sessions WHERE expires_at<=?').bind(now),
-   env.DB.prepare('INSERT INTO customer_sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)').bind(await hash(token),user.id,now,now+LIFETIME),
+   env.DB.prepare('INSERT INTO customer_sessions (token_hash,user_id,created_at,expires_at) SELECT ?,id,?,? FROM customer_users WHERE id=? AND password_hash=?').bind(await hash(token),now,now+LIFETIME,user.id,user.password_hash),
    env.DB.prepare('DELETE FROM customer_sessions WHERE user_id=? AND token_hash NOT IN (SELECT token_hash FROM customer_sessions WHERE user_id=? ORDER BY created_at DESC,rowid DESC LIMIT 5)').bind(user.id,user.id)
   ]);
+  if(!inserted.meta.changes)throw new ApiError('Your password changed. Sign in again.',401);
   return {'Set-Cookie':cookie(token)};
  }
  const publicUser=u=>({name:u.name,email:u.email,emailVerified:false});
@@ -57,10 +58,10 @@ export async function accountRoute(req,env,h){
  if(path==='/account-api/register'&&req.method==='POST'){
   await rate(req,env,'account-register',5);const data=await jsonBody(req,5000),email=emailOf(data.email),password=passwordOf(data.password),name=text(data.name,100);
   if(data.consent!==true)throw new ApiError('Please agree to store the details needed for your account and projects.');
-  const salt=random(),recoveryKey=random(),user={id:crypto.randomUUID(),email,name};
-  const r=await env.DB.prepare('INSERT INTO customer_users (id,email,name,password_hash,password_salt,recovery_hash,created_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING').bind(user.id,email,name,await passwordHash(password,salt),salt,await hash(recoveryKey),new Date().toISOString()).run();
-  if(!r.meta.changes)throw new ApiError('This account could not be created. Try signing in or use your recovery code.',409);
-  return result({user:publicUser(user),recoveryKey},201,await startSession(user));
+  const salt=random(),user={id:crypto.randomUUID(),email,name,password_hash:await passwordHash(password,salt)};
+  const r=await env.DB.prepare('INSERT INTO customer_users (id,email,name,password_hash,password_salt,recovery_hash,created_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING').bind(user.id,email,name,user.password_hash,salt,'',new Date().toISOString()).run();
+  if(!r.meta.changes)throw new ApiError('This account could not be created. Try signing in or reset your password by email.',409);
+  return result({user:publicUser(user)},201,await startSession(user));
  }
  if(path==='/account-api/login'&&req.method==='POST'){
   await rate(req,env,'account-login',20);const data=await jsonBody(req,4000),email=emailOf(data.email),password=passwordOf(data.password);
@@ -70,16 +71,17 @@ export async function accountRoute(req,env,h){
   if(!user||!equal(derived,user.password_hash))throw new ApiError('Email or password is incorrect.',401);
   return result({user:publicUser(user)},200,await startSession(user));
  }
+ if(path==='/account-api/request-reset'&&req.method==='POST'){
+  await rate(req,env,'account-reset-email',12);
+  const data=await jsonBody(req,2000),email=emailOf(data.email);
+  await requestReset(env,email,h);
+  return result({message:'If there is an account for that email, check your inbox and spam for the six-digit code.'},202);
+ }
  if(path==='/account-api/recover'&&req.method==='POST'){
-  await rate(req,env,'account-recover',10);const data=await jsonBody(req,5000),email=emailOf(data.email),password=passwordOf(data.password),code=typeof data.recoveryKey==='string'?data.recoveryKey.trim().toLowerCase():'';
-  await rate(req,env,'account-recovery-identity-'+await hash(email),5);
-  const user=await env.DB.prepare('SELECT * FROM customer_users WHERE email=?').bind(email).first();
-  if(!/^[a-f0-9]{64}$/.test(code)||!user||!equal(await hash(code),user.recovery_hash))throw new ApiError('The account details or recovery code are incorrect.',401);
-  const salt=random(),newCode=random(),recoveryHash=await hash(newCode);
-  const updated=await env.DB.prepare('UPDATE customer_users SET password_hash=?,password_salt=?,recovery_hash=? WHERE id=? AND recovery_hash=?').bind(await passwordHash(password,salt),salt,recoveryHash,user.id,user.recovery_hash).run();
-  if(!updated.meta.changes)throw new ApiError('The recovery code has already been used. Use your latest code.',409);
-  await env.DB.prepare('DELETE FROM customer_sessions WHERE user_id=?').bind(user.id).run();
-  return result({user:publicUser(user),recoveryKey:newCode},200,await startSession(user));
+  await rate(req,env,'account-recover',15);
+  const data=await jsonBody(req,4000);
+  await resetPassword(env,emailOf(data.email),data.code,passwordOf(data.password),{ApiError,hash,passwordHash});
+  return result({reset:true});
  }
  const user=await session();
  if(path==='/account-api/profile'){
@@ -115,21 +117,17 @@ export async function accountRoute(req,env,h){
  if(path==='/account-api/payments'){await rate(req,env,'account-read',240);return result(await customerPayments(req,env,user,ApiError));}
  if(path==='/account-api/support'||path.startsWith('/account-api/support/'))return result(await supportRoute(req,env,user,'customer',h));
  if(path.startsWith('/account-api/data-export'))return result(await customerExport(req,env,user,h,async value=>{const current=passwordOf(value),full=await env.DB.prepare('SELECT password_hash,password_salt FROM customer_users WHERE id=?').bind(user.id).first();if(!full||!equal(await passwordHash(current,full.password_salt),full.password_hash))throw new ApiError('Your current password is incorrect.',403);}));
- if(['/account-api/password','/account-api/recovery-code'].includes(path)&&req.method==='POST'){
+ if(path==='/account-api/password'&&req.method==='POST'){
   await rate(req,env,'account-security',5);const data=await jsonBody(req,5000),current=passwordOf(data.currentPassword);
   const full=await env.DB.prepare('SELECT * FROM customer_users WHERE id=?').bind(user.id).first();
   if(!full||!equal(await passwordHash(current,full.password_salt),full.password_hash))throw new ApiError('Your current password is incorrect.',401);
-  const recoveryKey=random(),recoveryHash=await hash(recoveryKey);
-  if(path==='/account-api/recovery-code'){
-   await env.DB.prepare('UPDATE customer_users SET recovery_hash=? WHERE id=?').bind(recoveryHash,user.id).run();
-   return result({recoveryKey});
-  }
-  const next=passwordOf(data.newPassword),salt=random();
-  await env.DB.batch([
-   env.DB.prepare('UPDATE customer_users SET password_hash=?,password_salt=?,recovery_hash=? WHERE id=?').bind(await passwordHash(next,salt),salt,recoveryHash,user.id),
-   env.DB.prepare('DELETE FROM customer_sessions WHERE user_id=?').bind(user.id)
+  const next=passwordOf(data.newPassword),salt=random(),nextHash=await passwordHash(next,salt);
+  const [,changed]=await env.DB.batch([
+   env.DB.prepare('DELETE FROM customer_sessions WHERE user_id=? AND EXISTS (SELECT 1 FROM customer_users WHERE id=? AND password_hash=?)').bind(user.id,user.id,full.password_hash),
+   env.DB.prepare("UPDATE customer_users SET password_hash=?,password_salt=?,recovery_hash='' WHERE id=? AND password_hash=?").bind(nextHash,salt,user.id,full.password_hash)
   ]);
-  return result({user:publicUser(user),recoveryKey},200,await startSession(user));
+  if(!changed.meta.changes)throw new ApiError('Your password changed. Sign in again.',401);
+  return result({user:publicUser(user)},200,await startSession({...user,password_hash:nextHash}));
  }
  if(path==='/account-api/ai-checks'||path.startsWith('/account-api/ai-checks/'))return result(await aiReviewRoute(req,env,user,h));
  if(path==='/account-api/session'&&req.method==='GET')return result({user:publicUser(user)});

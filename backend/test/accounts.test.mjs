@@ -20,7 +20,7 @@ const register=(env,email='one@example.com')=>call(env,'/account-api/register','
 const project={packageId:'audit',website:'https://example.com',pages:'https://example.com/',topic:'Gardening',language:'English',market:'Test only',goals:'Fixture review only',consent:true,company:''};
 test('registration persists salted hashes, protects the session cookie and never returns credentials',async()=>{
  const{env,db}=setupAccounts();assert.equal((await call(env,'/account-api/session')).status,401);
- const a=await register(env);assert.equal(a.status,201);assert.equal(a.body.recoveryKey.length,64);assert.equal(a.body.user.emailVerified,false);
+ const a=await register(env);assert.equal(a.status,201);assert.equal(a.body.recoveryKey,undefined);assert.equal(a.body.user.emailVerified,false);
  const header=a.headers.get('set-cookie');for(const flag of ['__Host-zikap_session=','Path=/','Secure','HttpOnly','SameSite=Lax'])assert.ok(header.includes(flag));
  const stored=db.prepare('SELECT * FROM customer_users').get();assert.notEqual(stored.password_hash,password);assert.equal(stored.password_hash.length,64);assert.notEqual(stored.recovery_hash,a.body.recoveryKey);
  const session=await call(env,'/account-api/session','GET',null,a.cookie);assert.equal(session.status,200);assert.equal(session.body.user.email,'one@example.com');assert.equal('password_hash' in session.body,false);assert.equal(JSON.stringify(session.body).includes(password),false);
@@ -61,19 +61,45 @@ test('owner delivery is readable in the account and the one-revision rule remain
  assert.equal((await call(env,'/account-api/orders/'+id+'/revision','POST',{note:'Clarify the first action'},a.cookie)).status,200);assert.equal((await call(env,'/account-api/orders/'+id+'/revision','POST',{note:'Again'},a.cookie)).status,409);
  assert.equal((await call(env,'/account-api/logout','POST',{},a.cookie)).status,200);assert.equal((await call(env,'/account-api/session','GET',null,a.cookie)).status,401);db.close();
 });
-test('recovery rotates the code and password and revokes old sessions',async()=>{
- const{env,db}=setupAccounts(),a=await register(env),next='Replacement-fixture-password-only';
- assert.equal((await call(env,'/account-api/recover','POST',{email:'one@example.com',password:next,recoveryKey:'0'.repeat(64)})).status,401);
- const r=await call(env,'/account-api/recover','POST',{email:'one@example.com',password:next,recoveryKey:a.body.recoveryKey});assert.equal(r.status,200);assert.notEqual(r.body.recoveryKey,a.body.recoveryKey);
- assert.equal((await call(env,'/account-api/session','GET',null,a.cookie)).status,401);assert.equal((await call(env,'/account-api/session','GET',null,r.cookie)).status,200);
- assert.equal((await call(env,'/account-api/recover','POST',{email:'one@example.com',password:next,recoveryKey:a.body.recoveryKey})).status,401);
- assert.equal((await call(env,'/account-api/login','POST',{email:'one@example.com',password})).status,401);assert.equal((await call(env,'/account-api/login','POST',{email:'one@example.com',password:next})).status,200);db.close();
+test('email reset covers existing accounts, unknown mailboxes, single use, and session revocation',async t=>{
+ const {env,db}=setupAccounts(),account=await register(env),email='one@example.com',next='Replacement-fixture-password-only';
+ t.after(()=>db.close());
+ env.RESEND_API_KEY='re_fixture_abcdefgh';
+ env.EMAIL_SETTINGS=JSON.stringify({enabled:true,from:'orders@example.com',startAt:'2026-01-01T00:00:00Z'});
+ const sent=[];
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  assert.equal(url,'https://api.resend.com/emails');sent.push(JSON.parse(options.body));return new Response('{}');
+ });
+ const request=address=>call(env,'/account-api/request-reset','POST',{email:address});
+ const reset=code=>call(env,'/account-api/recover','POST',{email,password:next,code});
+ const legacy='a'.repeat(64);
+ db.prepare('UPDATE customer_users SET recovery_hash=?').run(legacy);
+ assert.equal((await reset(legacy)).status,400);
+ const unknown=await request('unknown@example.com');assert.equal(unknown.status,202);assert.equal(sent.length,0);
+ const issued=await request(email);assert.deepEqual(issued.body,unknown.body);assert.equal(issued.status,202);
+ assert.deepEqual(sent[0].to,[email]);const code=sent[0].text.match(/code is (\d{6})/)[1];
+ await request(email);assert.equal(sent.length,1);
+ const record=db.prepare('SELECT recovery_hash FROM customer_users').get().recovery_hash;
+ assert.match(record,/^email:\d+:[a-f0-9-]+:[a-f0-9]{64}$/);
+ assert.equal((await reset(code==='000000'?'111111':'000000')).status,400);
+ assert.equal((await call(env,'/account-api/session','GET',null,account.cookie)).status,200);
+ assert.equal((await reset(code)).status,200);assert.equal((await reset(code)).status,400);
+ assert.equal((await call(env,'/account-api/session','GET',null,account.cookie)).status,401);
+ assert.equal((await call(env,'/account-api/login','POST',{email,password})).status,401);
+ assert.equal((await call(env,'/account-api/login','POST',{email,password:next})).status,200);
+ await request(email);
+ const expired=db.prepare('SELECT recovery_hash FROM customer_users').get().recovery_hash.replace(/^email:\d+:/,'email:1:');
+ db.prepare('UPDATE customer_users SET recovery_hash=?').run(expired);
+ assert.equal((await reset(sent[1].text.match(/code is (\d{6})/)[1])).status,400);
 });
-test('security changes require the current password, rotate recovery codes and clear old sessions',async()=>{
- const{env,db}=setupAccounts(),a=await register(env);
- assert.equal((await call(env,'/account-api/recovery-code','POST',{currentPassword:'incorrect-password-long'},a.cookie)).status,401);
- const rotated=await call(env,'/account-api/recovery-code','POST',{currentPassword:password},a.cookie);assert.equal(rotated.status,200);assert.notEqual(rotated.body.recoveryKey,a.body.recoveryKey);
- const changed=await call(env,'/account-api/password','POST',{currentPassword:password,newPassword:'New-fixture-password-for-tests'},a.cookie);assert.equal(changed.status,200);assert.equal((await call(env,'/account-api/session','GET',null,a.cookie)).status,401);assert.equal((await call(env,'/account-api/session','GET',null,changed.cookie)).status,200);db.close();
+test('changing a password clears outstanding reset codes and revokes old sessions',async()=>{
+ const {env,db}=setupAccounts(),a=await register(env);
+ db.prepare('UPDATE customer_users SET recovery_hash=?').run('pending-challenge');
+ const changed=await call(env,'/account-api/password','POST',{currentPassword:password,newPassword:'New-fixture-password-for-tests'},a.cookie);
+ assert.equal(changed.status,200);assert.equal(changed.body.recoveryKey,undefined);
+ assert.equal(db.prepare('SELECT recovery_hash FROM customer_users').get().recovery_hash,'');
+ assert.equal((await call(env,'/account-api/session','GET',null,a.cookie)).status,401);
+ assert.equal((await call(env,'/account-api/session','GET',null,changed.cookie)).status,200);db.close();
 });
 test('account login throttling and session expiry are enforced by the server',async()=>{
  const{env,db}=setupAccounts(),a=await register(env);db.prepare('UPDATE customer_sessions SET expires_at=0').run();assert.equal((await call(env,'/account-api/session','GET',null,a.cookie)).status,401);
