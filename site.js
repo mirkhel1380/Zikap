@@ -7,7 +7,10 @@ disclosures.forEach(menu => {
   });
 });
 document.addEventListener('click', event => {
-  disclosures.forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+  disclosures.forEach(menu => {
+    const selectedMobileLink = menu.matches('.mobile-menu') && event.target.closest('a[href]') && menu.contains(event.target);
+    if (!menu.contains(event.target) || selectedMobileLink) menu.open = false;
+  });
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') disclosures.forEach(menu => {
@@ -40,7 +43,9 @@ document.querySelectorAll('.desktop-links > details').forEach(menu => {
 });
 const currentPage = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('header a[href]').forEach(a => {
-  if (a.getAttribute('href') === currentPage) a.setAttribute('aria-current', 'page');
+  const destination = new URL(a.getAttribute('href'), location.href);
+  const destinationPage = destination.pathname.split('/').pop() || 'index.html';
+  if (destination.origin === location.origin && destinationPage === currentPage && !destination.hash) a.setAttribute('aria-current', 'page');
 });
 const scene = document.querySelector('.hero-scene');
 if (scene) {
