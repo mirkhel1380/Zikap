@@ -29,7 +29,8 @@
  const nextSteps=window.ZikapNextSteps.mount($('customer-next-steps'),{openProject});
  const billing=window.ZikapPayments.mount($('customer-payments'),{api,openProject,onError:sessionError});
  const accountSessions=window.ZikapSessions.mount($('account-sessions-panel'),{api,onError:sessionError});
- function authLock(busy){authBusy=busy;for(const control of $('auth').querySelectorAll('input,button'))control.disabled=busy;}
+ let authLoading=null,requestLoading=null;
+ function authLock(busy){authLoading?.stop();authLoading=busy?window.ZikapLoading?.start($('auth').querySelector('form:not([hidden]) button[type=submit]'),'ring'):null;authBusy=busy;for(const control of $('auth').querySelectorAll('input,button'))control.disabled=busy;}
  function clearAuthSecrets(){for(const input of $('auth').querySelectorAll('input[type=password],input[autocomplete=current-password],input[autocomplete=new-password]'))input.value='';}
  function errorText(e){return e.name==='TimeoutError'?'The request timed out. Please try again.':e.message||'Could not connect. Please try again.';}
  function hasRequestDraft(){return !!user&&(['website','pages','topic','market','goals'].some(key=>$('project-'+key).value.trim())||$('project-package').value!==requestBaseline.packageId||$('project-language').value!==requestBaseline.language||$('project-consent').checked);}
@@ -38,7 +39,7 @@
   if($('request-draft-status').textContent!==text)$('request-draft-status').textContent=text;
   $('clear-request-form').disabled=requestSubmitting||requestChecking||!hasRequestDraft();$('check-request-submission').hidden=!pending?.uncertain;$('check-request-submission').disabled=requestSubmitting||requestChecking;
  }
- function requestBusy(busy,mode='submit'){requestSubmitting=busy&&mode==='submit';requestChecking=busy&&mode==='check';for(const input of $('project-form').querySelectorAll('input,textarea,select,button[type=submit]'))input.disabled=busy;updateRequestDraft();}
+ function requestBusy(busy,mode='submit'){requestLoading?.stop();requestLoading=busy?window.ZikapLoading?.start($('project-form').querySelector('button[type=submit]'),'ring'):null;requestSubmitting=busy&&mode==='submit';requestChecking=busy&&mode==='check';for(const input of $('project-form').querySelectorAll('input,textarea,select,button[type=submit]'))input.disabled=busy;updateRequestDraft();}
  function resetSavedBrief(packageId){pending=null;$('project-form').reset();$('project-package').value=packageId;requestBaseline.packageId=packageId;requestBaseline.language='English';scope();}
  function resetRequestForm(){pending=null;requestBaseline.packageId='audit';requestBaseline.language='English';$('project-form').reset();$('project-package').value='audit';$('project-language').value='English';scope();updateRequestDraft();}
  $('clear-request-form').addEventListener('click',()=>{if(requestSubmitting||requestChecking||!hasRequestDraft())return;if(!confirm((pending?.uncertain?'A previous submission is still unconfirmed. ':'')+'Clear these unsubmitted form details? Any request already received by Zikap will remain in My projects.'))return;resetRequestForm();$('project-message').textContent='Form cleared. Any request already submitted remains in My projects.';$('project-website').focus();});
@@ -213,10 +214,10 @@
   renderOverview();$('project-count').textContent=String(projects.size);$('active-count').textContent=String(active);$('report-count').textContent=String(delivered);$('more-projects').hidden=!cursor;
  }
  async function loadProjects(more=false){
-  if(!user)return;const version=++listVersion,currentEpoch=epoch;$('projects-message').textContent='Loading your projects…';$('refresh-projects').disabled=true;$('more-projects').disabled=true;$('more-reports').disabled=true;projectsReadState='loading';updateWorkspaceRefresh();renderNextSteps();
+  if(!user)return;const version=++listVersion,currentEpoch=epoch;const loading=window.ZikapLoading?.start($('projects-message'),'grid');$('projects-message').textContent='Loading your projects…';$('refresh-projects').disabled=true;$('more-projects').disabled=true;$('more-reports').disabled=true;projectsReadState='loading';updateWorkspaceRefresh();renderNextSteps();
   try{const data=await api('/orders'+(more&&cursor?'?before='+encodeURIComponent(cursor):''));if(currentEpoch!==epoch||version!==listVersion)return;if(!more)projects.clear();for(const order of data.orders)projects.set(order.id,order);cursor=data.next;projectsHaveSnapshot=true;projectsReadState='ready';renderProjects();updateWorkspaceRefresh();$('projects-message').textContent='Your project list is up to date.';}
   catch(e){if(currentEpoch===epoch&&version===listVersion&&!sessionError(e)){projectsReadState='error';renderNextSteps();$('projects-message').textContent=errorText(e);updateWorkspaceRefresh();}}
-  finally{if(currentEpoch===epoch&&version===listVersion){$('refresh-projects').disabled=false;$('more-projects').disabled=false;$('more-reports').disabled=false;updateWorkspaceRefresh();}}
+  finally{loading?.stop();if(currentEpoch===epoch&&version===listVersion){$('refresh-projects').disabled=false;$('more-projects').disabled=false;$('more-reports').disabled=false;updateWorkspaceRefresh();}}
  }
  function refreshContext(){
   if(activeView==='my-account'){
@@ -301,7 +302,7 @@
    if(payment.testMode===true||paymentTestMode===true)paymentBox.append(node('p','TEST MODE / No real payment will be collected.','note'));
    const label=node('label','','check'),check=document.createElement('input');check.type='checkbox';check.id='pay-confirm-'+order.id;label.htmlFor=check.id;label.append(check,node('span','I confirm the package scope and the $'+order.price+' USD amount.'));
    const pay=button('Continue to Stripe checkout','btn'),message=node('p','');let checkoutBusy=false;pay.disabled=true;message.setAttribute('role','status');check.addEventListener('change',()=>{pay.disabled=checkoutBusy||!check.checked;});
-   pay.addEventListener('click',async()=>{if(checkoutBusy||!check.checked||!projectAlive())return;const alive=projectAction();checkoutBusy=true;pay.disabled=true;check.disabled=true;message.textContent='Preparing your secure checkout…';try{const result=await api('/orders/'+order.id+'/checkout','POST',{acknowledged:true});if(!alive())return;if(result.url){const url=new URL(result.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw new Error('The checkout page could not be verified.');location.assign(url.href);}else await openProject(order.id);}catch(e){if(alive()&&!sessionError(e))message.textContent=errorText(e);}finally{checkoutBusy=false;check.disabled=false;if(!alive()){check.checked=false;message.textContent='You left this project while checkout was being prepared. Refresh this project to check its current payment status before continuing.';}pay.disabled=!check.checked;}});
+   pay.addEventListener('click',async()=>{if(checkoutBusy||!check.checked||!projectAlive())return;const alive=projectAction();checkoutBusy=true;const loading=window.ZikapLoading?.start(pay,'ring');pay.disabled=true;check.disabled=true;message.textContent='Preparing your secure checkout…';try{const result=await api('/orders/'+order.id+'/checkout','POST',{acknowledged:true});if(!alive())return;if(result.url){const url=new URL(result.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw new Error('The checkout page could not be verified.');location.assign(url.href);}else await openProject(order.id);}catch(e){if(alive()&&!sessionError(e))message.textContent=errorText(e);}finally{loading?.stop();checkoutBusy=false;check.disabled=false;if(!alive()){check.checked=false;message.textContent='You left this project while checkout was being prepared. Refresh this project to check its current payment status before continuing.';}pay.disabled=!check.checked;}});
    paymentBox.append(label,pay,message);
    beginCheckout=()=>{check.checked=true;pay.disabled=false;pay.click();};
   }
@@ -350,8 +351,10 @@
   finally{if(currentEpoch===epoch){$('current-password').value='';$('new-password').value='';submit.disabled=false;$('logout').disabled=false;}}
  });
  async function boot(){
+  const loading=window.ZikapLoading?.start($('app-status'),'cube',{label:'Connecting securely'});
   try{const status=await api('/status');paymentTestMode=status.paymentTestMode;if(!status.ready){$('app-status').textContent='Customer accounts are being prepared. Please return shortly. The free tools remain available.';return;}try{await enter(await api('/session'));}catch(e){if(e.status===401){clearAccount('Sign in or create an account to manage your projects.',{preserveInitialSelection:true});}else throw e;}}
   catch(e){$('app-status').textContent=errorText(e)+' Please return shortly.';}
+  finally{loading?.stop();}
  }
  boot();
 })();
