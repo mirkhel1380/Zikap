@@ -52,3 +52,20 @@ body:not(.signed-in)>footer p{margin:0;font-size:12px}
 @media(max-width:390px){#auth .login-scene{padding:20px 16px}#auth .login-scene h1{font-size:24px}.login-characters{scale:.43;left:34%}#auth .auth-card{padding:26px 18px}}
 @media(prefers-reduced-motion:reduce){.login-character,.scene-chart,.scene-search{animation:none}.character-face,.character-eye i,.character-hand{transition:none}}
 }
+
+/* Keep registration as compact as sign-in without clipping fields or messages. */
+@media screen {
+#auth .auth-card:has(#register-form:not([hidden])){padding-top:30px;padding-bottom:30px}
+#auth .auth-card:has(#register-form:not([hidden])) .auth-options{margin-bottom:18px}
+#auth #register-form h2{font-size:28px;line-height:1.2;margin:4px 0 16px}
+#auth #register-form label:not(.check){margin:10px 0 5px;font-size:13px}
+#auth #register-form input:not([type=checkbox]){min-height:44px;padding:10px 12px;line-height:1.4}
+#auth #register-form .tiny{font-size:12px;line-height:1.45;margin:8px 0}
+#auth #register-form .check{font-size:12px;line-height:1.5;margin:12px 0;gap:9px}
+#auth #register-form .check input{width:18px;height:18px;min-height:18px;margin-top:1px}
+#auth #register-form>.btn{min-height:46px;margin-top:14px}
+#auth #register-message:empty{margin:0}
+@media(min-width:761px){#auth .auth-card{min-height:660px}}
+@media(max-width:760px){#auth .auth-card:has(#register-form:not([hidden])){padding:26px 24px}#auth #register-form h2{font-size:26px}}
+@media(max-width:390px){#auth .auth-card:has(#register-form:not([hidden])){padding:24px 18px}}
+}
