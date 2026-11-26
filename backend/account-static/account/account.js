@@ -20,7 +20,7 @@
   if(!response.ok){const e=new Error(data.error||'The account service is unavailable.');e.status=response.status;throw e;}return data;
  }
  const support=window.ZikapSupport.mount($('customer-support'),{role:'customer',api:(suffix,method,body)=>api('/support'+suffix,method,body),onError:sessionError});
- const profileEditor=window.ZikapProfile.mount($('profile-editor'),{api,onError:sessionError,onProfile:profile=>{if(!user)return;user.name=profile.name;user.email=profile.email;$('profile-full-name').textContent=profile.name;$('profile-email').textContent=profile.email;$('profile-monogram').textContent=profile.name.trim().slice(0,1).toUpperCase();$('profile-created-at').textContent=new Date(profile.createdAt).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});$('greeting').textContent='Welcome back, '+profile.name.split(/\s+/)[0]+'.';}});
+ const profileEditor=window.ZikapProfile.mount($('profile-editor'),{api,onError:sessionError,onProfile:profile=>{if(!user)return;user.name=profile.name;user.email=profile.email;$('profile-full-name').textContent=profile.name;$('profile-email').textContent=profile.email;$('profile-monogram').textContent=profile.name.trim().slice(0,1).toUpperCase();$('profile-created-at').textContent=new Date(profile.createdAt).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});$('greeting').textContent='Welcome back.';}});
  const nextSteps=window.ZikapNextSteps.mount($('customer-next-steps'),{openProject});
  const billing=window.ZikapPayments.mount($('customer-payments'),{api,openProject,onError:sessionError});
  const accountSessions=window.ZikapSessions.mount($('account-sessions-panel'),{api,onError:sessionError});
@@ -59,7 +59,7 @@
  function sessionError(e){if(e.status===401){clearAccount('Your session ended. Sign in to continue.');return true;}return false;}
  async function enter(data){
   clearAuthSecrets();profileEditor.clear();$('profile-created-at').textContent='—';projects.clear();nextSteps.clear();projectsReadState='loading';projectsHaveSnapshot=false;document.body.classList.add('signed-in');user=data.user;epoch++;pending=null;billing.clear();accountSessions.clear();$('auth').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;$('app-status').textContent='Signed in. Your projects are available below.';
-  $('profile-full-name').textContent=user.name;$('profile-email').textContent=user.email;$('profile-monogram').textContent=user.name.trim().slice(0,1).toUpperCase();setAccountTab('profile');$('greeting').textContent='Welcome back, '+user.name.split(/\s+/)[0]+'.';applyIntakeHandoff();$('intake-selection-notice').hidden=true;setView();updateRequestDraft();document.dispatchEvent(new Event('zikap-session-ready'));
+  $('profile-full-name').textContent=user.name;$('profile-email').textContent=user.email;$('profile-monogram').textContent=user.name.trim().slice(0,1).toUpperCase();setAccountTab('profile');$('greeting').textContent='Welcome back.';applyIntakeHandoff();$('intake-selection-notice').hidden=true;setView();updateRequestDraft();document.dispatchEvent(new Event('zikap-session-ready'));
   await loadProjects();
   const params=new URLSearchParams(location.search),id=params.get('order');
   if(params.get('payment')==='return'&&/^[a-f0-9-]{36}$/.test(id||'')){try{await api('/orders/'+id+'/payment-status','POST',{});await loadProjects();await openProject(id);}catch(e){$('projects-message').textContent='Check your project payment status. '+errorText(e);}}
