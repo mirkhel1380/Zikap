@@ -4,6 +4,11 @@
  const names={audit:'Technical SEO Starter',keywords:'Keyword Research Starter',onpage:'On-page SEO Starter',bundle:'SEO Starter Bundle'};
  const scopes={audit:'One website, up to 5 public URLs. A prioritized technical findings report and action checklist.',keywords:'25 curated keyword ideas for one topic, language and market; mapped to up to 5 pages. No live volume or difficulty data.',onpage:'Proposed metadata, content and internal-link improvements for up to 3 existing pages. No publishing or full article writing.',bundle:'Technical review of up to 5 URLs, 25 keyword ideas with a page map, and on-page briefs for up to 3 pages on the same website.'};
  const states={requested:'Request received',accepted:'Accepted',in_progress:'In progress',delivered:'Report delivered',revision_requested:'Revision requested',declined:'Declined'};
+ function projectStatus(order){
+  if(['requested','accepted'].includes(order.status)&&order.payment?.status==='paid')return order.payment.testMode?'Test payment confirmed':'Payment confirmed';
+  return states[order.status]||order.status;
+ }
+
  let user=null,epoch=0,listVersion=0,cursor=null,pending=null,paymentTestMode=null,detailVersion=0,requestSubmitting=false,requestChecking=false,receiptReadVersion=0,authBusy=false,authRequestVersion=0,projectsReadState='loading',projectsHaveSnapshot=false,accountTab='profile',activeView='overview';
  const revisionDrafts=window.ZikapRevisionDrafts.create();
  const intakeHandoff=window.ZikapIntake.create(location.search);
@@ -148,7 +153,7 @@
  function projectRow(order,compact=false){
   const card=node('article','','project-card'+(compact?' compact':'')),identity=node('div','','project-identity'),mark=node('span',(websiteLabel(order)||'W').slice(0,1).toUpperCase(),'website-mark'),text=node('div','');
   text.append(node('h3',websiteLabel(order)),node('p',order.packageTitle||names[order.packageId]||order.packageId));if(order.unreadMessages>0)text.append(node('span',order.unreadMessages+' unread message'+(order.unreadMessages===1?'':'s'),'unread-tag'));identity.append(mark,text);
-  const status=node('span',states[order.status]||order.status,'status status-'+order.status),meta=node('div','','project-meta');meta.append(node('strong','$'+order.price+' USD'),node('span',new Date(order.createdAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})));
+  const status=node('span',projectStatus(order),'status status-'+order.status),meta=node('div','','project-meta');meta.append(node('strong','$'+order.price+' USD'),node('span',new Date(order.createdAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})));
   const open=button('View project');open.setAttribute('aria-label','View project for '+websiteLabel(order));open.addEventListener('click',()=>openProject(order.id));card.append(identity,status,meta,open);return card;
  }
  function renderNextSteps(){nextSteps.render([...projects.values()],{state:projectsReadState,hasMore:!!cursor});if(!projectsHaveSnapshot){for(const id of ['project-count','active-count','report-count','unread-count','report-percentage'])$(id).textContent='—';$('report-ring').style.setProperty('--report-percent','0%');}}
@@ -157,20 +162,20 @@
   const all=[...projects.values()],recent=$('recent-projects'),updates=$('recent-updates'),library=$('report-library');$('getting-started').hidden=all.length>0||!!cursor;recent.replaceChildren();updates.replaceChildren();library.replaceChildren();
   all.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,4).forEach(order=>recent.append(projectRow(order,true)));
   const reports=all.filter(o=>o.report);renderReports();
-  all.slice().sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,3).forEach(order=>{const item=node('article','','update-item'),dot=node('span','','update-dot'),content=node('div','');content.append(node('strong',websiteLabel(order)),node('p',order.note||nextStep(order)),node('small',(states[order.status]||order.status)+' · '+new Date(order.updatedAt).toLocaleDateString()));item.append(dot,content);updates.append(item);});
+  all.slice().sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,3).forEach(order=>{const item=node('article','','update-item'),dot=node('span','','update-dot'),content=node('div','');content.append(node('strong',websiteLabel(order)),node('p',order.note||nextStep(order)),node('small',(projectStatus(order))+' · '+new Date(order.updatedAt).toLocaleDateString()));item.append(dot,content);updates.append(item);});
   const empty=(title,text)=>{const box=node('div','','dashboard-empty');box.append(node('span','','empty-emblem'),node('h3',title),node('p',text));const link=node('a','Start a project','btn');link.href='#new-project';box.append(link);return box;};
   if(!all.length){recent.append(empty('Your first project starts here.','Choose a focused package and tell us what you want to improve.'));updates.append(node('p','Project updates will appear after you submit a request.','empty-copy'));}
   const unreadKnown=all.every(o=>Number.isInteger(o.unreadMessages)),unreadTotal=all.reduce((n,o)=>n+(o.unreadMessages||0),0);$('unread-count').textContent=unreadKnown?String(unreadTotal):'—';$('nav-unread-badge').textContent=String(unreadTotal);$('nav-unread-badge').hidden=!unreadTotal;const percentage=all.length?Math.round(reports.length/all.length*100):0;$('report-percentage').textContent=percentage+'%';$('report-ring').style.setProperty('--report-percent',percentage+'%');
-  const breakdown=$('status-breakdown');breakdown.replaceChildren();for(const [key,label]of [['requested','Awaiting review'],['active','Accepted / in progress'],['delivered','Delivered'],['declined','Declined']]){const count=all.filter(o=>key==='active'?['accepted','in_progress','revision_requested'].includes(o.status):o.status===key).length,row=node('div','','breakdown-row');row.append(node('span',label),node('strong',String(count)));breakdown.append(row);}
+  const breakdown=$('status-breakdown');breakdown.replaceChildren();for(const [key,label]of [['requested','Order preparation'],['active','Accepted / in progress'],['delivered','Delivered'],['declined','Declined']]){const count=all.filter(o=>key==='active'?['accepted','in_progress','revision_requested'].includes(o.status):o.status===key).length,row=node('div','','breakdown-row');row.append(node('span',label),node('strong',String(count)));breakdown.append(row);}
  }
  function closeReport(){window.ZikapReports.close();}
- function readReport(order){if(!user||!order.report)return;window.ZikapReports.open({...order,packageTitle:order.packageTitle||names[order.packageId]||order.packageId},{status:states[order.status]||order.status});}
+ function readReport(order){if(!user||!order.report)return;window.ZikapReports.open({...order,packageTitle:order.packageTitle||names[order.packageId]||order.packageId},{status:projectStatus(order)});}
  function renderReports(){
   const all=[...projects.values()].filter(o=>o.report),query=$('report-search').value.trim().toLowerCase(),packageId=$('report-package').value,sort=$('report-sort').value;
   const visible=all.filter(o=>(packageId==='all'||o.packageId===packageId)&&[o.website,o.packageTitle,names[o.packageId],o.packageId,o.id,o.topic].join(' ').toLowerCase().includes(query));
   visible.sort((a,b)=>sort==='website'?websiteLabel(a).localeCompare(websiteLabel(b))||a.id.localeCompare(b.id):b.updatedAt.localeCompare(a.updatedAt)||a.id.localeCompare(b.id));
   const library=$('report-library');library.replaceChildren();
-  for(const order of visible){const card=node('article','','report-card');card.append(node('span','SPECIALIST REPORT','eyebrow'),node('h2',order.packageTitle||names[order.packageId]||order.packageId),node('p',order.website),node('span',states[order.status]||order.status,'status status-'+order.status),node('p','Project updated '+new Date(order.updatedAt).toLocaleDateString(),'tiny'));
+  for(const order of visible){const card=node('article','','report-card');card.append(node('span','SPECIALIST REPORT','eyebrow'),node('h2',order.packageTitle||names[order.packageId]||order.packageId),node('p',order.website),node('span',projectStatus(order),'status status-'+order.status),node('p','Project updated '+new Date(order.updatedAt).toLocaleDateString(),'tiny'));
    const actions=node('div','','actions'),read=button('Read report','btn'),save=button('Download text'),project=button('View project');read.addEventListener('click',()=>readReport(order));save.addEventListener('click',()=>download('zikap-report-'+order.id+'.txt',order.report));project.addEventListener('click',()=>openProject(order.id));actions.append(read,save,project);card.append(actions);library.append(card);}
   if(!visible.length){const empty=node('div','','dashboard-empty');empty.append(node('h2',all.length?'No matching reports.':'Your reports will live here.'),node('p',all.length?'Try another website, project ID or package.':'A specialist report appears here once it is added to your project.'));library.append(empty);}
   $('report-results').textContent='Showing '+visible.length+' of '+all.length+' reports from '+projects.size+' loaded projects.'+(cursor?' Older projects are available.':'');$('more-reports').hidden=!cursor;
@@ -198,7 +203,7 @@
    matched.push(order);
   }
   if(projectLayout==='board'&&matched.length){
-   for(const [label,statuses] of [['Awaiting review',['requested']],['In progress',['accepted','in_progress','revision_requested']],['Delivered',['delivered']],['Closed',['declined']]]){
+   for(const [label,statuses] of [['Order preparation',['requested']],['In progress',['accepted','in_progress','revision_requested']],['Delivered',['delivered']],['Closed',['declined']]]){
     const column=node('section','','board-column'),heading=node('h3',label),orders=matched.filter(order=>statuses.includes(order.status));heading.append(node('span',String(orders.length)));column.append(heading);orders.forEach(order=>column.append(projectRow(order)));if(!orders.length)column.append(node('p','No matching projects','empty'));list.append(column);
    }
   }else matched.forEach(order=>list.append(projectRow(order)));
@@ -265,11 +270,11 @@
  }
  function detail(order,{directCheckout=false}={}){
   let beginCheckout=null;
-  detailVersion++;setView('projects');const box=$('project-detail');box.replaceChildren(node('span',states[order.status]||order.status,'status'),node('h2',order.packageTitle||names[order.packageId]||order.packageId),node('p','Order '+order.id,'tiny'),node('p','Last updated '+new Date(order.updatedAt).toLocaleString(),'tiny'));
+  detailVersion++;setView('projects');const box=$('project-detail');box.replaceChildren(node('span',projectStatus(order),'status'),node('h2',order.packageTitle||names[order.packageId]||order.packageId),node('p','Order '+order.id,'tiny'),node('p','Last updated '+new Date(order.updatedAt).toLocaleString(),'tiny'));
   const controls=node('div','','actions'),refresh=button('Refresh this project'),saveBrief=button('Download request summary'),jumpActions=button('Open action plan'),jumpMessages=button('Open messages'),close=button('Close project');
   const projectEpoch=epoch,projectAlive=()=>epoch===projectEpoch&&controls.isConnected&&!box.hidden&&activeView==='projects',projectAction=()=>{const version=detailVersion;return ()=>projectAlive()&&detailVersion===version;};
   refresh.addEventListener('click',()=>openProject(order.id));close.addEventListener('click',()=>{detailVersion++;box.hidden=true;box.replaceChildren();$('refresh-projects').focus();});
-  saveBrief.addEventListener('click',()=>download('zikap-request-'+order.id+'.txt',['Zikap project request','Order ID: '+order.id,'Package: '+(order.packageTitle||names[order.packageId]),'Price: $'+order.price+' USD','Current status: '+(states[order.status]||order.status),'Updated: '+order.updatedAt,'Website: '+order.website,'Scope: '+scopes[order.packageId],'Pages: '+(order.pages||[]).join('\n'),'Topic: '+(order.topic||'Not supplied'),'Language: '+order.language,'Market: '+order.market,'Your goals: '+order.goals,'Latest update: '+(order.note||'No specialist update yet.'),'Next step: '+nextStep(order),'This is a request summary, not a payment receipt.'].join('\n\n')));
+  saveBrief.addEventListener('click',()=>download('zikap-request-'+order.id+'.txt',['Zikap project request','Order ID: '+order.id,'Package: '+(order.packageTitle||names[order.packageId]),'Price: $'+order.price+' USD','Current status: '+(projectStatus(order)),'Updated: '+order.updatedAt,'Website: '+order.website,'Scope: '+scopes[order.packageId],'Pages: '+(order.pages||[]).join('\n'),'Topic: '+(order.topic||'Not supplied'),'Language: '+order.language,'Market: '+order.market,'Your goals: '+order.goals,'Latest update: '+(order.note||'No specialist update yet.'),'Next step: '+nextStep(order),'This is a request summary, not a payment receipt.'].join('\n\n')));
   jumpActions.addEventListener('click',()=>{const target=box.querySelector('.project-action-plan');if(target)reveal(target);});jumpMessages.addEventListener('click',()=>{const target=box.querySelector('.project-thread');if(target)reveal(target);});controls.append(refresh,saveBrief,jumpActions,jumpMessages,close);box.append(controls);
   const fulfillmentHost=node('section','');box.append(fulfillmentHost);window.ZikapFulfillment.mount(fulfillmentHost,order);
   const info=node('dl','');for(const [title,value] of [['Website',order.website],['Package summary',order.packageDescription],['Scope',scopes[order.packageId]||''],['Pages',(order.pages||[]).join('\n')||'No pages supplied'],['Topic',order.topic||'Not supplied'],['Language',order.language],['Market',order.market],['Your goals',order.goals]]){info.append(node('dt',title),node('dd',value||''));}box.append(info);
