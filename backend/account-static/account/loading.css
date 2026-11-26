@@ -19,5 +19,13 @@
 
 /* First account connection: one centered visual, without visible copy. */
 .account-booting>header,.account-booting>main,.account-booting>footer{visibility:hidden}
-#account-boot-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#f3f7fd;min-height:100dvh}
-#account-boot-screen .zk-loading{margin:0;transform:scale(3.2);color:#2563eb}
+#account-boot-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#03081c;min-height:100dvh}
+#account-boot-screen .zk-loading{margin:0;color:#2088ff}
+#account-boot-screen .zk-loading-visual{width:min(260px,72vw);height:auto;aspect-ratio:1}
+.zk-loading-orbit .zk-orbit-core{position:absolute;width:11%;height:11%;border-radius:50%;background:#c0f6ff;box-shadow:0 0 18px #32caff99,0 0 40px #159cf54d;animation:zk-orbit-breathe 1.5s ease-in-out infinite}
+.zk-orbit-path{position:absolute;inset:0;animation:zk-spin 3s linear infinite}
+.zk-loading-orbit .zk-orbit-path>i{position:absolute;inset:0;transform:rotate(var(--orbit-angle))}
+.zk-orbit-path>i:before{content:'';position:absolute;inset:13.85%;border-radius:50%;background:conic-gradient(from 15deg,transparent 0deg 280deg,var(--orbit-color) 355deg,transparent 356deg);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));opacity:.8}
+.zk-orbit-path>i:after{content:'';position:absolute;left:81.92%;top:46.15%;width:7.7%;height:7.7%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#b0eeff,var(--orbit-color) 65%);box-shadow:0 0 16px color-mix(in srgb,var(--orbit-color) 55%,transparent)}
+@keyframes zk-orbit-breathe{0%,100%{transform:scale(.95);opacity:.9}50%{transform:scale(1.05);opacity:1}}
+@media(prefers-reduced-motion:reduce){.zk-orbit-path{animation:none}}
