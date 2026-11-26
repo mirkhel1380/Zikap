@@ -351,10 +351,9 @@
   finally{if(currentEpoch===epoch){$('current-password').value='';$('new-password').value='';submit.disabled=false;$('logout').disabled=false;}}
  });
  async function boot(){
-  const loading=window.ZikapLoading?.start($('app-status'),'cube',{label:'Connecting securely'});
   try{const status=await api('/status');paymentTestMode=status.paymentTestMode;if(!status.ready){$('app-status').textContent='Customer accounts are being prepared. Please return shortly. The free tools remain available.';return;}try{await enter(await api('/session'));}catch(e){if(e.status===401){clearAccount('Sign in or create an account to manage your projects.',{preserveInitialSelection:true});}else throw e;}}
   catch(e){$('app-status').textContent=errorText(e)+' Please return shortly.';}
-  finally{loading?.stop();}
+  finally{document.getElementById('account-boot-screen')?.remove();document.body.classList.remove('account-booting');document.body.removeAttribute('aria-busy');}
  }
  boot();
 })();
