@@ -155,3 +155,17 @@ test('profile editing rejects invalid names, credential changes and unsupported 
   assert.equal((await call(env,'/account-api/profile','GET',null,a.cookie)).body.profile.name,'Fixture customer');
  }finally{db.close();}
 });
+
+test('customer passwords accept eight characters across registration, login and password changes; seven are rejected',async()=>{
+ const {env,db}=setupAccounts();
+ try{
+  for(const password of ['Abc1234','Abc12345']){
+   const result=await call(env,'/account-api/register','POST',{name:'Boundary fixture',email:'eight@example.com',password,consent:true});
+   assert.equal(result.status,password.length===7?400:201);
+  }
+  const login=await call(env,'/account-api/login','POST',{email:'eight@example.com',password:'Abc12345'});assert.equal(login.status,200);
+  assert.equal((await call(env,'/account-api/password','POST',{currentPassword:'Abc12345',newPassword:'Short77'},login.cookie)).status,400);
+  assert.equal((await call(env,'/account-api/password','POST',{currentPassword:'Abc12345',newPassword:'Newpass8'},login.cookie)).status,200);
+  assert.equal((await call(env,'/account-api/login','POST',{email:'eight@example.com',password:'Newpass8'})).status,200);
+ }finally{db.close();}
+});

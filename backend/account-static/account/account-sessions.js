@@ -5,9 +5,9 @@
   let epoch=0,loaded=false,busy=false,others=false;
   host.className='panel session-panel';
   const heading=el('h3','Signed-in sessions'),intro=el('p','Review sign-in and expiry dates for your account. Up to five sessions can stay signed in. Device names and activity history are not collected.'),refresh=el('button','Refresh sessions','btn ghost'),list=el('ul','','session-list'),status=el('p','','tiny'),form=el('form',''),label=el('label','Confirm your current password'),input=document.createElement('input'),submit=el('button','Sign out other sessions','btn');
-  refresh.type='button';status.setAttribute('role','status');label.htmlFor='sessions-password';input.id=label.htmlFor;input.type='password';input.autocomplete='current-password';input.minLength=15;input.maxLength=128;input.required=true;submit.type='submit';
+  refresh.type='button';status.setAttribute('role','status');label.htmlFor='sessions-password';input.id=label.htmlFor;input.type='password';input.autocomplete='current-password';input.minLength=8;input.maxLength=128;input.required=true;submit.type='submit';
   form.append(el('h4','Close your other sessions'),el('p','This browser stays signed in. Other sessions lose access on their next request. Your password stays the same.'),label,input,submit);host.append(heading,intro,refresh,status,list,form);
-  const controls=()=>{refresh.disabled=busy;input.disabled=busy;submit.disabled=busy||!loaded||!others||input.value.length<15||input.value.length>128;};
+  const controls=()=>{refresh.disabled=busy;input.disabled=busy;submit.disabled=busy||!loaded||!others||input.value.length<8||input.value.length>128;};
   function render(data){
    if(!Array.isArray(data.sessions)||data.sessions.length>5||!data.sessions.every(s=>typeof s.current==='boolean'&&Number.isInteger(s.createdAt)&&Number.isInteger(s.expiresAt)))throw new Error('Session dates could not be loaded. Refresh to try again.');
    list.replaceChildren();others=data.sessions.some(s=>!s.current);loaded=true;

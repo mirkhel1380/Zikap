@@ -32,7 +32,7 @@ export async function accountRoute(req,env,h){
  const {ApiError,hash,text,jsonBody,rate,validateOrder,receipt}=h,path=new URL(req.url).pathname;
  const result=(body,status=200,headers={})=>({body,status,headers});
  const emailOf=value=>{const email=text(value,254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new ApiError('Enter a valid email address.');return email;};
- const passwordOf=value=>{if(typeof value!=='string'||value.length<15||value.length>128)throw new ApiError('Use a password between 15 and 128 characters.');return value;};
+ const passwordOf=value=>{if(typeof value!=='string'||value.length<8||value.length>128)throw new ApiError('Use a password between 8 and 128 characters.');return value;};
  if(path==='/account-api/status'&&req.method==='GET')return result({ready:await accountsReady(env),emailVerification:false,messageReadTracking:await messageReadsReady(env),projectMessages:await messagesReady(env),actionPlans:await actionsReady(env),payments:await paymentsReady(env),paymentTestMode:stripeConfigured(env)?!env.STRIPE_SECRET_KEY.includes('_live_'):null});
  if(!await accountsReady(env))throw new ApiError('Customer accounts are being prepared. Please return shortly.',503);
  // Cookie-authenticated writes are same-origin only; CORS does not replace this check.
