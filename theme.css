@@ -1,0 +1,51 @@
+/* Shared appearance preference; print styling remains unchanged. */
+@media screen {
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:38px;height:38px;padding:8px;border:1px solid #c5d6ed55;border-radius:50%;background:#ffffff10;color:#dbeafe;cursor:pointer;line-height:1}
+.theme-toggle svg{width:20px;height:20px;display:block}.theme-toggle:hover{background:#92bcff25}.theme-toggle:focus-visible{outline:2px solid #60bfff;outline-offset:3px}
+.workspace-topbar .theme-toggle,body>header .nav nav>.theme-toggle{color:#3b5681;background:#f3f7fd;border-color:#d7e2f0}
+body:not(.signed-in)>header .nav nav>.theme-toggle{background:#0e2446;color:#dbeafe;border-color:#456188}
+html[data-theme=dark]{color-scheme:dark;--ink:#e5edf9;--green:#478aff;--lime:#153357;--paper:#0b1220;--muted:#a4b4cc;--line:#2a3a52;--sage:#14243b}
+html[data-theme=dark] body,html[data-theme=dark] .inner-page{background:#0b1220;color:#e5edf9}
+html[data-theme=dark] :is(h1,h2,h3,h4){color:#f0f5fd}
+html[data-theme=dark] :is(.hero p,.section-heading p,.section-intro p,.inner-page .page-intro p,.inner-page .breadcrumb,.tiny,.note,.data-footnote,.overview-footnote){color:#a4b4cc}
+html[data-theme=dark] :is(.card,.panel,.tool-box,.result,.brief,.info-panel,.delivery,.related-links a,.note-panel,.studio-card,.deliverable-preview,.catalogue-core,.orbit-tag,.finder-answer,.price-card,.workspace-form,.delivery-card,.owner-order,.search-preview,.keyword-table,.planner-item,.spotlight-calendar,.sample-content-brief article,.sample-report,.sample-note,.report-library-card,.report,.website-check-results,.website-check-finding,.website-check-pages,.website-check-limitations,.check-benefits,.check-benefit,.home-free-links>a,.inner-page .price-card,.inner-page .free-tools-cards>a,.inner-page .about-principles article,.inner-page .report-library-card,.inner-page .faq details,.inner-page .faq details[open],.inner-page .planner-item,.inner-page .studio-card.keywords,.inner-page .studio-card.onpage){background:#121e31;color:#e5edf9;border-color:#2b3c55}
+html[data-theme=dark] :is(.website-check-metrics>div,.website-check-package,.website-check-package.primary-match,.bundle-inclusions>span,.sample-finding dl,.sample-report-header,.comparison-scroll thead,.comparison-scroll tbody th,.inner-page .comparison-scroll thead,.comparison-scroll table){background:#17263b;color:#dce9fb;border-color:#2b3c55}
+html[data-theme=dark] :is(input,textarea,select){background:#0c1728!important;color:#e5edf9;border-color:#3a4e6b!important}
+html[data-theme=dark] :is(input,textarea)::placeholder{color:#8da0bd}
+html[data-theme=dark] .btn.ghost{background:#15263f;color:#d7e9ff;border-color:#385275}
+html[data-theme=dark] :is(.resource-submenu,.single-header .premium-mega,.mobile-panel,.mega-menu,.nav-dropdown){background:#142139;color:#e5edf9;border-color:#344766}
+html[data-theme=dark] :is(.resource-submenu,.single-header .premium-mega,.mobile-panel) a{color:#dfebfb}
+html[data-theme=dark] :is(.nav-service-item small,.menu-group-label){color:#a7b9d1}
+html[data-theme=dark] .nav-service-item:hover{background:#1e3657;color:#98c8ff!important}
+html[data-theme=dark] :is(.mega-footer,.mega-bottom){background:#101d31;border-color:#2a3d59}
+html[data-theme=dark] .website-check-form{background:#14243b;border-color:#36516e}
+html[data-theme=dark] .premium-hero .website-check-form{background:#14243b}
+html[data-theme=dark] :is(.page-intro,.inner-page .page-intro){color:#dce9fb}
+html[data-theme=dark] .comparison-scroll :is(td,th){border-color:#2a3c55}
+html[data-theme=dark] a:not(.btn){text-decoration-color:#6ca5e3}
+/* Customer workspace */
+html[data-theme=dark] body.signed-in{background:#0b1220;color:#e5edf9}
+html[data-theme=dark] .signed-in :is(.workspace-sidebar,.workspace-topbar){background:#101c2e;color:#e5edf9;border-color:#273952}
+html[data-theme=dark] .signed-in :is(.workspace-label,.sidebar-help,.sidebar-note,.surface,.panel,.report-card,.tool-card,.security-card,.project-detail,.project-card,.project-grid,.dashboard-stats>div,.dashboard-empty,.empty,.next-step,.next-action-card,.payment-panel,.project-filters,.report-filters,.request-draft-panel,.project-action-plan,.action-editor,.action-card,.activity-entry,.project-activity,.performance-table,.data-export-card,.session-panel,.session-entry,.account-shortcuts,.account-shortcut,.account-profile-card){background:#132137;color:#e5edf9;border-color:#2d405d}
+html[data-theme=dark] .signed-in :is(.account-details dd,.workspace-label strong,.workspace-topbar strong,.workspace-sidebar nav a,.account-shortcut strong,.account-profile-card h2,.account-shortcuts h2,.account-tabs button){color:#dbe8fb}
+html[data-theme=dark] .signed-in :is(.workspace-label small,.workspace-label span,.nav-label,.sync-status,.section-heading p,.account-profile-card>p,.account-shortcuts>p,.account-shortcut span,.account-details dt,.session-panel p,.account-tab-panel>p,.profile-edit-form p){color:#9fb2cc}
+html[data-theme=dark] .signed-in :is(.workspace-sidebar nav a:hover,.workspace-sidebar nav a.active,.account-tabs button[aria-selected=true],.account-shortcut:hover){background:#203b60;color:#a3d1ff;border-color:#466c9d}
+html[data-theme=dark] .signed-in :is(.quiet-badge,.owner-pill,.website-mark,.profile-monogram,.topbar-profile .my-account-link,.workspace-topbar .theme-toggle){background:#203a60;color:#a8d5ff;border-color:#385b88}
+html[data-theme=dark] .signed-in :is(.workspace-sidebar img,.sidebar-logo img){content:url('/account/zikap-logo-light.svg?v=brand3');filter:none!important}
+html[data-theme=dark] .signed-in :is(.thread-message,.thread-message.mine,.getting-started-steps li,.performance-intro .aside,.board-column,.loaded-stats){background:#172b46;border-color:#304c72;color:#dce9fa}
+html[data-theme=dark] .signed-in :is(.data-table th,.performance-table th,.report-ring:after){background:#17283e;color:#dce9fa}
+html[data-theme=dark] :is(#report-reader,#report-dialog,#recovery-dialog,#report-dialog-body,#report-document,.reader-toolbar){background:#132137;color:#e5edf9;border-color:#354c6c}
+html[data-theme=dark] .signed-in .btn.ghost{background:#1b2e4b;color:#dceaff;border-color:#3a5579}
+html[data-theme=dark] .signed-in :is(.profile-edit-form,.account-tabs,.account-details>div){border-color:#304562}
+html[data-theme=dark] .signed-in .account-page-heading{background:linear-gradient(115deg,#182e50,#13213a);border-color:#304967}
+html[data-theme=dark] .signed-in .appearance-preview{background:#0d192a;border-color:#324c70}
+html[data-theme=dark] .signed-in .account-identity{border-color:#304562}
+/* Preserve the original login card and characters; theme changes only its backdrop. */
+html[data-theme=light] body:not(.signed-in):has(#login-network){background:#f1f6fd}
+html[data-theme=light] #login-network{background:radial-gradient(ellipse at 15% 10%,#c9e1ff99,transparent 55%),radial-gradient(ellipse at 90% 90%,#c4eef699,transparent 50%),#f1f6fd}
+html[data-theme=light] body:not(.signed-in):has(#login-network) .nav img{content:url('/account/zikap-logo.svg?v=brand3')}
+html[data-theme=light] body:not(.signed-in):has(#login-network) :is(#app-status,footer,footer a,.nav nav a){color:#3b5579}
+html[data-theme=light] body:not(.signed-in)>header .nav nav>.theme-toggle{background:#fff;color:#315580;border-color:#cbdaee}
+@media(max-width:480px){.theme-toggle{width:33px;height:33px;padding:7px}.single-header .nav-actions{gap:9px}.single-header .primary-nav{padding-inline:13px}.single-header .primary-nav>.logo img{width:104px}.workspace-topbar .topbar-profile{gap:8px}}
+}
+@media print{.theme-toggle{display:none!important}}
