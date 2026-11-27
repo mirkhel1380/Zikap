@@ -35,6 +35,8 @@ body:not(.signed-in) #app-status{color:#bfdbfe;text-align:center}
 #auth .auth-card form>.btn:hover{filter:brightness(1.12)}
 #auth .auth-card form>.btn:disabled{filter:none;opacity:.65}
 #auth .text-button{font-size:14px;margin-top:16px}
+#auth .auth-card .password-field input{padding-inline-end:3.25rem}
+body:not(.signed-in) .nav img{filter:brightness(0) invert(1)}
 #auth .password-toggle{color:#b7d9ff;background:transparent}
 #auth .note{background:#13335688;border-color:#467db780;color:#d4e9ff}
 #auth [role=status]{color:#d1e4ff;overflow-wrap:anywhere}
