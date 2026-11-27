@@ -109,3 +109,9 @@ html[data-theme=dark] .owner-login-header .theme-toggle{background:#193151;color
 @media(max-width:760px){.owner-login-header{margin:22px auto 14px;width:calc(100% - 36px)}.owner-login-header nav{gap:13px}.owner-login-header nav>a{font-size:12px}.owner-login-logo{width:126px;height:36px}#auth-screen{width:calc(100% - 36px);grid-template-columns:1fr;margin:18px auto}#auth-screen .login-scene{min-height:240px;padding:24px;display:grid;grid-template-columns:1fr 1fr}#auth-screen .auth-story h1{font-size:26px}#auth-screen .login-scene-copy p{font-size:12px}#auth-screen .login-art{min-height:190px}#auth-screen .auth-card{padding:28px 24px}.owner-login-header .theme-toggle{width:36px;height:36px}}
 @media(max-width:390px){#auth-screen .auth-story h1{font-size:23px}#auth-screen .login-scene{padding:20px 16px}#auth-screen .auth-card{padding:25px 20px}.owner-login-header nav>a{max-width:78px;line-height:1.4}}
 }
+
+@media screen {
+#auth-screen .password-field input{padding-inline-end:3.25rem}
+#auth-screen .auth-card .text-button{background:transparent;border:0;border-radius:8px}
+html[data-theme=dark] #auth-screen .auth-card .eyebrow{color:#9bc7ff}
+}
