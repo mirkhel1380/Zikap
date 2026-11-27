@@ -3,7 +3,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
 import json,xml.etree.ElementTree as ET,struct
-R=Path(__file__).resolve().parents[1]; BASE='https://mirkhel1380.github.io/Zikap/'
+R=Path(__file__).resolve().parents[1]; BASE='https://zikap.site/'
 class Page(HTMLParser):
  def __init__(self,p):
   super().__init__(convert_charrefs=True);self.tags=[];self.ids=[];self.structured=[];self.ld=False;self.buf='';self.feed(p.read_text())
@@ -29,9 +29,10 @@ for n,p in pages.items():
    u=urlsplit(a[k])
    if u.scheme or u.netloc:continue
    path=unquote(u.path)
-   if n=='404.html' and path:assert path.startswith('/Zikap/'),(n,path)
+   if n=='404.html' and path:assert path.startswith('/'),(n,path)
    target=path.removeprefix('/Zikap/') if path.startswith('/Zikap/') else path
-   target=target or n
+   target=target.lstrip('/')
+   target=target or ('index.html' if path=='/' else n)
    if target.endswith('/'):target+='index.html'
    q=R/target;assert q.is_file(),(n,a[k])
    if u.fragment and q.suffix=='.html':assert u.fragment in pages[q.name].ids,(n,a[k])
