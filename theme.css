@@ -81,5 +81,5 @@ html[data-theme=dark] body main :is(.btn.ghost,.btn.lime,.action-button,.motion-
 html[data-theme=dark] body main :is(.btn.ghost,.btn.lime,.action-button):hover{background:#28466e!important;border-color:#6393cb!important}
 html[data-theme=dark] body main :is(.btn,.studio-card-link):not(.ghost,.lime){background:#2563eb;color:#fff!important;border-color:#397cf3}
 html[data-theme=dark] body main :is(.btn,.studio-card-link) :is(span,strong,small){color:inherit!important}
-html[data-theme=dark] body main :is(.about-brand-panel,.report-paper,.planner-help,.planner-backup-tools,.planner-progress,.sample-note,.sample-content-brief article){background:#14243b;border-color:#354b69}
+html[data-theme=dark] body main :is(.website-check-start,.website-check-process article,.about-brand-panel,.report-paper,.planner-help,.planner-backup-tools,.planner-progress,.sample-note,.sample-content-brief article){background:#14243b;border-color:#354b69}
 }
