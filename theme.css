@@ -58,3 +58,13 @@ html[data-theme=dark] .inner-page :is(.service-summary,.price-card,.studio-card,
 html[data-theme=dark] .inner-page :is(.page-hero,.pricing-hero,.planner-hero) h1 em{color:#66a9ff}
 html[data-theme=dark] .inner-page :is(.tagline span,.pricing-trust span,.planner-badges span){background:#172b46;color:#c6ddff;border-color:#344b6b}
 }
+
+/* Explicit text colors in legacy sections must follow the chosen appearance. */
+@media screen {
+html[data-theme=dark] body main :is(p,li,dt,dd,label,small,figcaption,summary,td,th,span):not(.btn,.btn *,button *, .appearance-preview *){color:#b8c9df!important}
+html[data-theme=dark] body main :is(h1,h2,h3,h4,h5,h6,strong,b):not(.btn *,button *, .appearance-preview *){color:#edf4ff!important}
+html[data-theme=dark] body main a:not(.btn){color:#92c4ff}
+html[data-theme=dark] body main :is(.studio-card,.studio-card.keywords,.studio-card.onpage,.home-price-bundle,.deliverable-preview,.spotlight-calendar,.scan-source,.scan-browser,.scan-insights,.scan-floating-label,.scan-page,.scan-page-content,.scan-browser-bar,.scan-window-top,.scan-highlight,.scan-address,.scan-insight-row,.scan-insights-head,.scan-page-sidebar,.result,.sample-report,.sample-content-brief article){background:#14243b;border-color:#354b69}
+html[data-theme=dark] body main :is(.motion-toggle,.upload-label){background:#203755;color:#e3efff;border-color:#42628b}
+html[data-theme=dark] body main :is(.eyebrow,.studio-card-top>span,.scan-code em){color:#8fbfff!important}
+}

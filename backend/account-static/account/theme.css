@@ -42,3 +42,11 @@ html[data-theme=dark] body.signed-in .session-entry strong{color:#e0ecff}
 html[data-theme=dark] body.signed-in strong{color:#dce9fb}
 html[data-theme=dark] body.signed-in :is(.next-action-package,.next-action-summary,.next-steps-meta,.dashboard-stats span,.dashboard-stats small,.project-card p,.project-card small,.recent-updates p){color:#a5b9d4}
 }
+
+/* Cover legacy panels whose text colors were fixed to the light palette. */
+@media screen {
+html[data-theme=dark] body.signed-in main :is(p,li,dt,dd,label,small,summary,td,th,span):not(.btn,.btn *,button *, .appearance-preview *){color:#b8c9df!important}
+html[data-theme=dark] body.signed-in main :is(h1,h2,h3,h4,h5,h6,strong,b):not(.btn *,button *, .appearance-preview *){color:#edf4ff!important}
+html[data-theme=dark] body.signed-in main a:not(.btn){color:#92c4ff}
+html[data-theme=dark] body.signed-in :is(.data-table,.data-table td,.data-table tbody tr,.project-summary,.request-summary,.invoice-card,.message-composer,.report-summary){background:#14243b;color:#e3efff;border-color:#354b69}
+}
