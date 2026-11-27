@@ -38,3 +38,7 @@ html[data-theme=dark] body.signed-in :is(.sidebar-help p,.sidebar-help a,.sideba
 html[data-theme=dark] body.signed-in .preview-light{background:#f4f7fc!important}
 html[data-theme=dark] body.signed-in .session-entry strong{color:#e0ecff}
 }
+@media screen {
+html[data-theme=dark] body.signed-in strong{color:#dce9fb}
+html[data-theme=dark] body.signed-in :is(.next-action-package,.next-action-summary,.next-steps-meta,.dashboard-stats span,.dashboard-stats small,.project-card p,.project-card small,.recent-updates p){color:#a5b9d4}
+}
