@@ -29,3 +29,8 @@
 .zk-orbit-path>i:after{content:'';position:absolute;left:81.92%;top:46.15%;width:7.7%;height:7.7%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#b0eeff,var(--orbit-color) 65%);box-shadow:0 0 16px color-mix(in srgb,var(--orbit-color) 55%,transparent)}
 @keyframes zk-orbit-breathe{0%,100%{transform:scale(.95);opacity:.9}50%{transform:scale(1.05);opacity:1}}
 @media(prefers-reduced-motion:reduce){.zk-orbit-path{animation:none}}
+
+/* Keep orbit variables in the stylesheet: account CSP disallows inline styles. */
+.zk-orbit-path>i:nth-child(1){--orbit-angle:0deg;--orbit-color:#2088ff}
+.zk-orbit-path>i:nth-child(2){--orbit-angle:120deg;--orbit-color:#13d4f3}
+.zk-orbit-path>i:nth-child(3){--orbit-angle:240deg;--orbit-color:#4da2ff}
