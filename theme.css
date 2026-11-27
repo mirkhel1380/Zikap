@@ -68,3 +68,8 @@ html[data-theme=dark] body main :is(.studio-card,.studio-card.keywords,.studio-c
 html[data-theme=dark] body main :is(.motion-toggle,.upload-label){background:#203755;color:#e3efff;border-color:#42628b}
 html[data-theme=dark] body main :is(.eyebrow,.studio-card-top>span,.scan-code em){color:#8fbfff!important}
 }
+
+@media screen {
+html[data-theme=dark] body main :is(section,article,details,.website-check-pricing-link,.free-service-banner,.bundle-panel,.package-comparison,.comparison-scroll,table,thead,tbody,tr,td,th,caption){background-color:#122036;border-color:#354b69}
+html[data-theme=dark] body main caption{color:#b8c9df}
+}
