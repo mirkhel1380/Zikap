@@ -49,3 +49,12 @@ html[data-theme=light] body:not(.signed-in)>header .nav nav>.theme-toggle{backgr
 @media(max-width:480px){.theme-toggle{width:33px;height:33px;padding:7px}.single-header .nav-actions{gap:9px}.single-header .primary-nav{padding-inline:13px}.single-header .primary-nav>.logo img{width:104px}.workspace-topbar .topbar-profile{gap:8px}}
 }
 @media print{.theme-toggle{display:none!important}}
+@media screen {
+html[data-theme=dark] .inner-page :is(.page-hero,.pricing-hero,.planner-hero) h1{color:#eff5ff}
+html[data-theme=dark] .inner-page :is(.page-hero,.pricing-hero)::before{background:radial-gradient(ellipse at 90% 35%,#1c3a63 0,transparent 48%),linear-gradient(115deg,#101c2e 30%,#172a46)}
+html[data-theme=dark] .inner-page :is(.page-hero,.pricing-hero)>p{color:#a8bad2}
+html[data-theme=dark] .inner-page .service-summary{background:linear-gradient(145deg,#172b46,#122036);color:#dce9fa;border-color:#344b6b}
+html[data-theme=dark] .inner-page :is(.service-summary,.price-card,.studio-card,.report-library-card,.about-principles article) :is(p,li,small){color:#a9bdd8}
+html[data-theme=dark] .inner-page :is(.page-hero,.pricing-hero,.planner-hero) h1 em{color:#66a9ff}
+html[data-theme=dark] .inner-page :is(.tagline span,.pricing-trust span,.planner-badges span){background:#172b46;color:#c6ddff;border-color:#344b6b}
+}
