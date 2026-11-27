@@ -17,7 +17,7 @@
       const label='Switch to '+(resolved==='dark'?'light':'dark')+' theme';
       button.setAttribute('aria-label',label);button.title=label;
     });
-    document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===choice)));
+    document.querySelectorAll('button[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===choice)));
     document.querySelectorAll('[data-theme-status]').forEach(el=>el.textContent=choice==='system'?'Following your device appearance.':(choice==='dark'?'Dark':'Light')+' appearance is selected.');
   }
   function set(value) { if(!allowed.includes(value))return;choice=value;try{localStorage.setItem(key,choice);}catch{}apply(); }
@@ -31,7 +31,7 @@
       button.addEventListener('click',()=>set(document.documentElement.dataset.theme==='dark'?'light':'dark'));
       host.prepend(button);
     });
-    document.querySelectorAll('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>set(button.dataset.themeChoice)));
+    document.querySelectorAll('button[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>set(button.dataset.themeChoice)));
     // Carry only the appearance preference between Zikap's public and account origins.
     document.addEventListener('click',event=>{
       const link=event.target.closest('a[href]');if(!link)return;

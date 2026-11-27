@@ -41,3 +41,10 @@ html[data-theme=dark] .auth-story{background:#101c30}
 @media(max-width:600px){.theme-toggle{width:34px;height:34px;padding:7px}}
 }
 @media print{.theme-toggle{display:none!important}}
+
+@media screen {
+html[data-theme=dark] :is(#current-section,.admin-label strong,.sidebar-note strong){color:#e1edff!important}
+html[data-theme=dark] .admin-content .badge{background:#203b5f;color:#c2dcff!important;border-color:#3a5a83}
+html[data-theme=dark] .admin-content :is(.badge.s-delivered,.badge.live-badge){background:#183d38;color:#b4f0d5!important}
+html[data-theme=dark] .admin-content .badge.test-badge{background:#44351e;color:#ffe3af!important}
+}
