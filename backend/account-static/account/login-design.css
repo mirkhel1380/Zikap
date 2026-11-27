@@ -77,7 +77,7 @@ body:not(.signed-in){background:#030a1b;isolation:isolate}
 body.signed-in #login-network,body.signed-in #login-motion-toggle{display:none}
 body:not(.signed-in) .nav nav a,body:not(.signed-in)>footer a{color:#b9d8fc}
 body:not(.signed-in)>footer,body:not(.signed-in) #app-status{color:#bfdbfe}
-body:not(.signed-in) .nav img{filter:drop-shadow(0 0 1px #ffffffb0)}
+body:not(.signed-in) .nav img{filter:none;content:url('/account/zikap-logo-light.svg?v=brand3')}
 #login-motion-toggle{display:block;margin:0 auto 18px;border:1px solid #7299ca45;border-radius:20px;background:#0a1930bb;color:#b7d1ef;padding:8px 15px;font:inherit;font-size:13px;cursor:pointer}
 }
 @media print{#login-network,#login-motion-toggle{display:none}}
