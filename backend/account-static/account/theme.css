@@ -25,3 +25,16 @@ html[data-theme=dark] .signed-in .account-identity{border-color:#304562}
 @media(max-width:480px){.theme-toggle{width:33px;height:33px;padding:7px}.workspace-topbar .topbar-profile{gap:8px}}
 }
 @media print{.theme-toggle{display:none!important}}
+@media screen {
+html[data-theme=dark] body.signed-in :is(h1,h2,h3,h4){color:#eff5ff}
+html[data-theme=dark] body.signed-in label{color:#b9cbe2}
+html[data-theme=dark] body.signed-in .eyebrow{color:#8ebdff}
+html[data-theme=dark] body.signed-in :is(input,textarea,select){background:#0c1728!important;color:#e5edf9;border-color:#3a5275!important}
+html[data-theme=dark] body.signed-in :is(input,textarea)::placeholder{color:#8da0bd}
+html[data-theme=dark] body.signed-in .workspace-sidebar nav a[aria-current]{background:#213c60;color:#b7d8ff;border-color:#4c80c4}
+html[data-theme=dark] body.signed-in .workspace-sidebar nav a[aria-current] span{color:inherit}
+html[data-theme=dark] body.signed-in :is(.sidebar-help strong,.sidebar-note strong,.profile-edit-form h3){color:#dce9fa}
+html[data-theme=dark] body.signed-in :is(.sidebar-help p,.sidebar-help a,.sidebar-note p,.workspace-sidebar>a,.account-identity p,.appearance-option>span:last-child){color:#a8bad2}
+html[data-theme=dark] body.signed-in .preview-light{background:#f4f7fc!important}
+html[data-theme=dark] body.signed-in .session-entry strong{color:#e0ecff}
+}
