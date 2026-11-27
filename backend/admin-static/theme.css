@@ -1,0 +1,43 @@
+/* Owner appearance: shared canvas and explicitly bounded card surfaces. */
+@media screen{
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex-shrink:0;padding:8px;border:1px solid #d7e2f0;border-radius:50%;background:#f3f7fd;color:#3b5681;cursor:pointer}.theme-toggle svg{width:20px;height:20px}.theme-toggle:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+html[data-theme=dark]{color-scheme:dark;--ink:#e4edfa;--paper:#0b1220;--muted:#a9bbd4;--line:#30435e;--sage:#172a45}
+html[data-theme=dark] body{background:#0b1220;color:#e4edfa}
+html[data-theme=dark] :is(.admin-sidebar,.admin-topbar){background:#101c2e;color:#e4edfa;border-color:#2b3d57}
+html[data-theme=dark] :is(.admin-brand img,.auth-story>img){content:url('/zikap-logo-light.svg?v=brand3');background:transparent;filter:none!important;padding:0;box-shadow:none}
+html[data-theme=dark] :is(.admin-label,.sidebar-note){background:#14263f;border-color:#2d4261;color:#dceaff}
+html[data-theme=dark] .admin-sidebar nav a{color:#b8cbe5}
+html[data-theme=dark] .admin-sidebar nav a:is(:hover,[aria-current]){background:#203c61;color:#c2dfff;border-color:#3e6490}
+html[data-theme=dark] :is(.nav-caption,.admin-label span,.admin-label small,.sidebar-note p,.admin-topbar span,.admin-topbar small){color:#a5b9d5}
+html[data-theme=dark] :is(.surface,.metric,.metric-accent,.attention-card,.money-card,.owner-filter-grid,.owner-order,.order-editor,.connection-card,.service-card,.security-card,.customer-detail,.private-work,.owner-history,.owner-preview,.history-content,.history-preview,.history-report,.catalog-editor,.catalog-explanation,.catalog-scope,.board-column,.order-board-card,.support-filters,.support-ticket,.support-detail,.support-create,.support-status-editor,.support-metrics>div,.ai-usage-card,.admin-account-card,.owner-shortcuts>*){background:#132137;border-color:#30435f;color:#e4edfa;box-shadow:none}
+html[data-theme=dark] :is(.admin-content,.admin-topbar) :is(h1,h2,h3,h4,h5,h6,strong){color:#edf4ff}
+html[data-theme=dark] .admin-content :is(p,li,small,label,dt,dd,span,td,th,caption,summary):not(.btn,.btn *,button *, .owner-theme-preview *){color:#b9cbe3}
+html[data-theme=dark] .admin-content a:not(.btn){color:#9ccaff}
+html[data-theme=dark] :is(input,textarea,select){background:#0c1728!important;color:#e6effc!important;border-color:#3d5579!important}
+html[data-theme=dark] :is(input,textarea)::placeholder{color:#8da4c5}
+html[data-theme=dark] :is(.btn.ghost,.view-switch button,.text-button,.theme-toggle,.owner-access-label){background:#1c3151;color:#d7eaff;border-color:#3b5b83}
+html[data-theme=dark] .btn:not(.ghost){background:#286ae6;color:#fff;border-color:#4082f3}
+html[data-theme=dark] .btn:disabled{opacity:.6}
+html[data-theme=dark] :is(.admin-avatar,.customer-avatar,.empty-emblem,.badge,.owner-pill,.nav-badge,.support-state,.thread-unread-label,.loaded-stats){background:#203c60;color:#bbdcff;border-color:#3c5b83}
+html[data-theme=dark] .live-badge{background:#173e3b;color:#b6f1d9}
+html[data-theme=dark] .test-badge{background:#44351e;color:#ffe3af}
+html[data-theme=dark] :is(.data-table,.data-table th,.data-table td,.table-scroll,.catalog-editor input,.owner-details>div,.owner-appearance-options>button){border-color:#30435f}
+html[data-theme=dark] .data-table th{background:#192b46;color:#b8d0f2}
+html[data-theme=dark] .data-table td{color:#b9cbe3;background:#132137}
+html[data-theme=dark] .data-table tr:hover td{background:#1b3151}
+html[data-theme=dark] :is(.demand-item,.attention-item,.thread-message,.thread-message.mine,.support-detail .project-thread,.support-detail .thread-message,.project-thread,.payment-panel,.next-step,.delivery-guide,.delivery-checklist,.owner-check){background:#172b46;color:#d5e7ff;border-color:#345173}
+html[data-theme=dark] :is(.distribution-row progress,.distribution-row progress::-webkit-progress-bar){background:#243b5d}
+html[data-theme=dark] .admin-account-heading{background:linear-gradient(115deg,#182f51,#132139);border-color:#344d6e}
+html[data-theme=dark] .admin-account-tabs{border-color:#304562}
+html[data-theme=dark] :is(.admin-account-tabs button,.owner-appearance-options>button){color:#bcd2ef}
+html[data-theme=dark] .admin-account-tabs button[aria-selected=true]{background:#203c61;color:#c2dfff;border-color:#3e6490}
+html[data-theme=dark] .owner-shortcuts>*:hover{background:#203c61;border-color:#4e79ae}
+html[data-theme=dark] :is(.owner-appearance-options>button>span:last-child,.owner-shortcuts span){color:#a6bbd9}
+html[data-theme=dark] :is(#report-dialog,#recovery-dialog,.auth-card){background:#132137;color:#e5efff;border-color:#385174}
+html[data-theme=dark] :is(#report-dialog-body,.auth-footnote){background:#101e33;color:#c4d5ec;border-color:#304866}
+html[data-theme=dark] :is(.auth-card h2,.auth-card label,#recovery-dialog h2,#report-dialog h2){color:#edf4ff}
+html[data-theme=dark] :is(.auth-card p,#recovery-dialog p,#report-dialog p,.password-field .password-toggle){color:#b5c9e5}
+html[data-theme=dark] .auth-story{background:#101c30}
+@media(max-width:600px){.theme-toggle{width:34px;height:34px;padding:7px}}
+}
+@media print{.theme-toggle{display:none!important}}
