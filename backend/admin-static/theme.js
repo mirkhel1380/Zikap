@@ -25,7 +25,7 @@
   media.addEventListener('change',()=>{if(choice==='system')apply();});
   addEventListener('storage',event=>{if(event.key===key){choice=allowed.includes(event.newValue)?event.newValue:'system';apply();}});
   function mount() {
-    const targets=[document.querySelector('.site-header .nav-actions'),document.querySelector('.workspace-topbar .topbar-profile'),document.querySelector('.admin-topbar .admin-profile')].filter(Boolean);
+    const targets=[document.querySelector('.site-header .nav-actions'),document.querySelector('.workspace-topbar .topbar-profile'),document.querySelector('.admin-topbar .admin-profile'),document.querySelector('.owner-login-theme')].filter(Boolean);
     targets.forEach(host=>{
       const button=document.createElement('button');button.type='button';button.className='theme-toggle';button.dataset.themeToggle='';
       button.addEventListener('click',()=>set(document.documentElement.dataset.theme==='dark'?'light':'dark'));

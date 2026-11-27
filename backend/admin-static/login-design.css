@@ -1,0 +1,111 @@
+/* Auth-only presentation: account workflows and dashboard retain their layout. */
+@media screen {
+body:not(.signed-in){background:radial-gradient(ellipse at 12% 18%,#e4eeff,transparent 65%),#f3f7fd}
+body:not(.signed-in)>header{background:transparent;border:0;position:relative}
+body:not(.signed-in) .nav{min-height:100px}
+body:not(.signed-in) .nav img{max-width:154px}
+body:not(.signed-in)>footer{background:transparent;border:0;text-align:center;padding:20px 0 32px}
+body:not(.signed-in)>footer .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px}
+body:not(.signed-in)>footer p{margin:0;font-size:12px}
+#auth-screen{grid-template-columns:1.08fr 1fr;gap:0;align-items:stretch;margin:20px 0 30px;border-radius:26px;overflow:hidden;background:white;box-shadow:0 24px 65px #193e7720;isolation:isolate}
+#auth-screen .auth-card{border:0;border-radius:0;padding:48px clamp(24px,4vw,60px);background:#fff}
+#auth-screen .auth-card h2{font-size:clamp(28px,3vw,38px);letter-spacing:-.04em;margin:8px 0 10px;color:#121f35}
+#auth-screen .auth-card .login-subtitle{font-size:16px;color:#627087;margin:0 0 28px}
+#auth-screen .auth-card label{font-size:14px;color:#25324a}
+#auth-screen .auth-card input{font-size:16px;min-height:50px;border-radius:10px}
+#auth-screen .auth-card .check input{min-height:18px}
+#auth-screen .auth-card form>.btn{width:100%;min-height:51px;font-size:15px;background:#1248ef;border-color:#1248ef;margin-top:25px}
+#auth-screen .auth-card form>.btn:hover{background:#123ccd}
+#auth-screen .auth-options{border:0;gap:6px;padding:5px;margin:0 0 30px;background:#f1f5fb;border-radius:11px}
+#auth-screen .auth-options button{flex:1;border:0;background:none;color:#53647e;border-radius:8px;font-size:13px;padding:10px}
+#auth-screen .auth-options button[aria-pressed=true]{background:white;color:#1648d9;box-shadow:0 2px 7px #1c387a12}
+#auth-screen .text-button{color:#1549df;font-size:13px}
+#auth-screen #show-recover{margin-left:auto}
+#auth-screen .login-scene{position:relative;min-height:620px;display:flex;flex-direction:column;padding:46px 40px 24px;background:radial-gradient(ellipse at 105% 20%,#2488f8 0,transparent 55%),linear-gradient(145deg,#091e48,#125ad2);overflow:hidden;color:white}
+#auth-screen .login-scene h1{font-size:clamp(31px,3.5vw,47px);line-height:1.13;letter-spacing:-.035em;color:#fff;margin:8px 0 16px}
+#auth-screen .login-scene-copy p{color:#e1edff;font-size:16px;line-height:1.6;max-width:320px}
+#auth-screen .scene-footnote{color:#d0e4ff;font-size:12px;text-align:center;margin:20px 0 0}
+.login-art{position:relative;min-height:330px;flex:1;margin-top:18px}
+.login-characters{position:absolute;bottom:0;left:50%;width:360px;height:280px;transform:translateX(-50%);filter:drop-shadow(0 18px 10px #041b5940)}
+.login-character{position:absolute;bottom:12px;box-shadow:inset 7px 4px 12px #ffffff55,inset -13px -10px 22px #051b7840,0 6px 5px #091f4e40;transform-origin:bottom center;animation:character-sway 6s ease-in-out infinite}
+.character-1{left:8px;width:128px;height:238px;border-radius:40px 42px 32px 34px;background:linear-gradient(120deg,#3f91ff,#144ee6);transform:rotate(-6deg)}
+.character-2{left:130px;width:116px;height:190px;border-radius:65px 65px 38px 38px;background:linear-gradient(120deg,#c4f0ff,#64b5f1);animation-delay:-2s;z-index:2}
+.character-3{right:0;width:119px;height:150px;border-radius:37px;background:linear-gradient(120deg,#4166c9,#152f79);animation-delay:-4s;z-index:3}
+.character-face{position:absolute;left:24%;right:18%;top:29%;display:flex;justify-content:space-between;gap:9px;transition:transform .25s}
+.character-eye{width:23px;height:29px;background:#f4faff;border-radius:50%;position:relative;box-shadow:inset 0 2px 3px #193d7040;overflow:hidden}
+.character-eye i{position:absolute;left:8px;top:7px;width:12px;height:17px;border-radius:50%;background:#0c1b42;transform:translateX(var(--look-x,0px));transition:transform .18s}
+.character-eye i:after{content:'';position:absolute;left:3px;top:2px;width:4px;height:5px;border-radius:50%;background:#fff}
+.character-smile{position:absolute;width:23px;height:12px;border:3px solid #0c2352;border-top:0;border-radius:0 0 20px 20px;top:40px;left:24%}
+.character-hand{position:absolute;top:65%;width:23px;height:59px;border-radius:25px;background:inherit;box-shadow:inset 3px 2px 6px #ffffff38,1px 3px 4px #052c6430;transition:transform .3s,top .3s,left .3s,right .3s;z-index:4}
+.hand-left{left:9px;transform:rotate(-35deg)}.hand-right{right:8px;transform:rotate(35deg)}
+.character-2 .hand-left{transform:rotate(-40deg);left:27px}.character-2 .hand-right{transform:rotate(40deg);right:26px}
+.is-private .character-hand{top:25%;height:55px}.is-private .hand-left{left:25%;transform:rotate(35deg)}.is-private .hand-right{right:19%;transform:rotate(-35deg)}
+.is-private .character-eye{transform:scaleY(.15)}.is-private .character-face{transform:translateY(3px)}
+.scene-chart{position:absolute;right:0;top:0;width:170px;border:1px solid #9bc5ff80;border-radius:16px;padding:14px;background:linear-gradient(135deg,#c8e6ff25,#509cff35);color:#e6f3ff;box-shadow:0 8px 25px #052f8725;transform:rotate(-5deg);animation:scene-float 7s ease-in-out infinite}
+.scene-chart span{font-size:12px;font-weight:700}.scene-chart svg{width:100%;display:block;margin-top:7px}
+.scene-search{position:absolute;left:0;top:28px;display:flex;align-items:center;gap:12px;background:#a9d6ff26;border:1px solid #99c7ff70;border-radius:13px;padding:14px;transform:rotate(4deg);animation:scene-float 8s ease-in-out infinite reverse}
+.scene-search svg{width:28px;height:28px;color:#d6ecff}.scene-search span{width:46px;height:6px;background:#9fcaff;border-radius:8px}
+@keyframes character-sway{0%,100%{rotate:-2deg;translate:0 0}50%{rotate:2deg;translate:0 -4px}}
+@keyframes scene-float{50%{translate:0 -7px}}
+@media(max-width:950px){#auth-screen .login-scene{padding:32px 24px}.login-characters{scale:.85;transform-origin:bottom left}.scene-search{display:none}}
+@media(max-width:760px){body:not(.signed-in) .nav{min-height:80px}body:not(.signed-in) .nav nav{gap:16px}#auth-screen{grid-template-columns:1fr;margin-top:10px;border-radius:20px}#auth-screen .login-scene{min-height:250px;padding:24px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0}#auth-screen .login-scene h1{font-size:28px}#auth-screen .login-scene-copy p{font-size:12px}.login-art{min-height:190px;margin:0}.login-characters{scale:.52;left:40%;bottom:-8px}.scene-chart,.scene-footnote{display:none}#auth-screen .auth-card{padding:28px 24px}#auth-screen .auth-options{margin-bottom:24px}}
+@media(max-width:390px){#auth-screen .login-scene{padding:20px 16px}#auth-screen .login-scene h1{font-size:24px}.login-characters{scale:.43;left:34%}#auth-screen .auth-card{padding:26px 18px}}
+@media(prefers-reduced-motion:reduce){.login-character,.scene-chart,.scene-search{animation:none}.character-face,.character-eye i,.character-hand{transition:none}}
+}
+
+/* Keep registration as compact as sign-in without clipping fields or messages. */
+@media screen {
+#auth-screen .auth-card:has(#register-form:not([hidden])){padding-top:30px;padding-bottom:30px}
+#auth-screen .auth-card:has(#register-form:not([hidden])) .auth-options{margin-bottom:18px}
+#auth-screen #register-form h2{font-size:28px;line-height:1.2;margin:4px 0 16px}
+#auth-screen #register-form label:not(.check){margin:10px 0 5px;font-size:13px}
+#auth-screen #register-form input:not([type=checkbox]){min-height:44px;padding:10px 12px;line-height:1.4}
+#auth-screen #register-form .tiny{font-size:12px;line-height:1.45;margin:8px 0}
+#auth-screen #register-form .check{font-size:12px;line-height:1.5;margin:12px 0;gap:9px}
+#auth-screen #register-form .check input{width:18px;height:18px;min-height:18px;margin-top:1px}
+#auth-screen #register-form>.btn{min-height:46px;margin-top:14px}
+#auth-screen #register-message:empty{margin:0}
+@media(min-width:761px){#auth-screen .auth-card{min-height:660px}}
+@media(max-width:760px){#auth-screen .auth-card:has(#register-form:not([hidden])){padding:26px 24px}#auth-screen #register-form h2{font-size:26px}}
+@media(max-width:390px){#auth-screen .auth-card:has(#register-form:not([hidden])){padding:24px 18px}}
+}
+
+/* Background only: preserve the original form and character scene. */
+@media screen {
+body:not(.signed-in){background:#030a1b;isolation:isolate}
+#login-network{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 10%,#10346b66,transparent 55%),radial-gradient(ellipse at 90% 90%,#065b7155,transparent 50%),#030a1b}
+body.signed-in #login-network,body.signed-in #login-motion-toggle{display:none}
+body:not(.signed-in) .nav nav a,body:not(.signed-in)>footer a{color:#b9d8fc}
+body:not(.signed-in)>footer,body:not(.signed-in) #app-status{color:#bfdbfe}
+body:not(.signed-in) .nav img{filter:none;content:url('/account/zikap-logo-light.svg?v=brand3')}
+#login-motion-toggle{display:block;margin:0 auto 18px;border:1px solid #7299ca45;border-radius:20px;background:#0a1930bb;color:#b7d1ef;padding:8px 15px;font:inherit;font-size:13px;cursor:pointer}
+}
+@media print{#login-network,#login-motion-toggle{display:none}}
+
+/* Owner authentication uses the shared characters and motion with its own forms. */
+@media screen {
+.owner-login-header{position:relative;display:flex;justify-content:space-between;align-items:center;width:min(1100px,calc(100% - 48px));margin:30px auto 20px;gap:20px;z-index:2}
+.owner-login-header nav{display:flex;align-items:center;gap:22px}.owner-login-header nav>a{font-size:14px;text-decoration:none;color:#617b9f}.owner-login-logo{display:block;width:154px;height:42px;object-fit:contain}.owner-login-theme{display:flex}
+#auth-screen{display:grid;width:min(1060px,calc(100% - 48px));margin:24px auto 20px;min-height:0;grid-template-columns:1.08fr 1fr}
+#auth-screen .login-scene{min-height:540px;padding:40px 34px 22px;gap:0}
+#auth-screen .auth-card{width:100%;max-width:none;min-height:0;padding:40px clamp(24px,4vw,50px);align-self:stretch;margin:0;display:flex;flex-direction:column;justify-content:center}
+#auth-screen .auth-card form{gap:9px}#auth-screen .auth-card input{padding:12px;font-size:16px}#auth-screen .auth-card form>.btn{margin-top:16px}#auth-screen .auth-footnote{margin-top:22px;padding-top:16px;font-size:12px}
+#auth-screen .auth-story h1{font-size:clamp(32px,3.4vw,44px);max-width:400px}#auth-screen .login-scene-copy p{font-size:15px}#auth-screen .login-art{min-height:300px}.owner-login-header .theme-toggle{width:40px;height:40px}
+#owner-login-footer{text-align:center;margin:16px auto;color:#7290b4;background:transparent;border:0;padding:10px 20px}#owner-login-footer p{font-size:12px;margin:0}
+body.signed-in :is(#owner-login-header,#owner-login-footer){display:none!important}
+html[data-theme=light] body:not(.signed-in){background:#f1f6fd}
+html[data-theme=light] #login-network{background:radial-gradient(ellipse at 15% 10%,#c9e1ff99,transparent 55%),radial-gradient(ellipse at 90% 90%,#c4eef699,transparent 50%),#f1f6fd}
+html[data-theme=light] .owner-login-logo{content:url('/zikap-logo.svg?v=brand3')}
+html[data-theme=light] #login-motion-toggle{background:#edf4ff;color:#3c5c8b;border-color:#c2d5ee}
+html[data-theme=dark] .owner-login-logo{content:url('/zikap-logo-light.svg?v=brand3')}
+html[data-theme=dark] .owner-login-header nav>a{color:#b8d3f5}
+html[data-theme=dark] #auth-screen .auth-card{background:#132137;color:#e6efff}
+html[data-theme=dark] #auth-screen .auth-card :is(h2,label){color:#edf4ff}
+html[data-theme=dark] #auth-screen .auth-card :is(p,.tiny,#auth-status){color:#b6cbe7}
+html[data-theme=dark] #auth-screen .auth-footnote{background:transparent;border-color:#314a6e}
+html[data-theme=dark] #auth-screen .text-button{color:#9dcaff}
+html[data-theme=dark] #auth-screen .password-toggle{background:transparent;color:#b4ceeF}
+html[data-theme=dark] .owner-login-header .theme-toggle{background:#193151;color:#c0ddff;border-color:#3a5b84}
+@media(max-width:760px){.owner-login-header{margin:22px auto 14px;width:calc(100% - 36px)}.owner-login-header nav{gap:13px}.owner-login-header nav>a{font-size:12px}.owner-login-logo{width:126px;height:36px}#auth-screen{width:calc(100% - 36px);grid-template-columns:1fr;margin:18px auto}#auth-screen .login-scene{min-height:240px;padding:24px;display:grid;grid-template-columns:1fr 1fr}#auth-screen .auth-story h1{font-size:26px}#auth-screen .login-scene-copy p{font-size:12px}#auth-screen .login-art{min-height:190px}#auth-screen .auth-card{padding:28px 24px}.owner-login-header .theme-toggle{width:36px;height:36px}}
+@media(max-width:390px){#auth-screen .auth-story h1{font-size:23px}#auth-screen .login-scene{padding:20px 16px}#auth-screen .auth-card{padding:25px 20px}.owner-login-header nav>a{max-width:78px;line-height:1.4}}
+}
