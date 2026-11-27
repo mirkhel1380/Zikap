@@ -70,6 +70,16 @@ html[data-theme=dark] body main :is(.eyebrow,.studio-card-top>span,.scan-code em
 }
 
 @media screen {
-html[data-theme=dark] body main :is(section,article,details,.website-check-pricing-link,.free-service-banner,.bundle-panel,.package-comparison,.comparison-scroll,table,thead,tbody,tr,td,th,caption){background-color:#122036;border-color:#354b69}
+html[data-theme=dark] body main :is(.website-check-pricing-link,.free-service-banner,.bundle-panel,.package-comparison,.comparison-scroll,table,thead,tbody,tr,td,th,caption){background-color:#122036;border-color:#354b69}
 html[data-theme=dark] body main caption{color:#b8c9df}
+}
+
+/* Page sections share the canvas; only bounded cards have a raised surface. */
+@media screen {
+html[data-theme=dark] body main :is(.studio-symbol,.benefit-icon,.nav-service-icon,.studio-card.technical .studio-symbol,.inner-page .service-summary .studio-symbol){background:#1b3252!important;color:#9ccaff!important;border-color:#385779!important;box-shadow:none}
+html[data-theme=dark] body main :is(.btn.ghost,.btn.lime,.action-button,.motion-toggle,.upload-label){background:#1b3050!important;color:#dcecff!important;border-color:#3b5a80!important;box-shadow:none}
+html[data-theme=dark] body main :is(.btn.ghost,.btn.lime,.action-button):hover{background:#28466e!important;border-color:#6393cb!important}
+html[data-theme=dark] body main :is(.btn,.studio-card-link):not(.ghost,.lime){background:#2563eb;color:#fff!important;border-color:#397cf3}
+html[data-theme=dark] body main :is(.btn,.studio-card-link) :is(span,strong,small){color:inherit!important}
+html[data-theme=dark] body main :is(.about-brand-panel,.report-paper,.planner-help,.planner-backup-tools,.planner-progress,.sample-note,.sample-content-brief article){background:#14243b;border-color:#354b69}
 }
