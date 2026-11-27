@@ -23,3 +23,13 @@ body{background:#f8fafc;color:#0f172a;font-family:Arial,Helvetica,sans-serif;lin
 /* White wordmark belongs directly on the dark footer, without a white badge. */
 .footer-complete .footer-brand>.logo{background:transparent;padding:0;border:0;border-radius:0;box-shadow:none}
 .footer-complete .footer-brand>.logo img{width:170px;height:64px;object-fit:contain;filter:none;display:block}
+
+/* Floating capsule header, matching the owner's Highlink layout. */
+.site-header.single-header{padding:11px 22px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;overflow:visible}
+.single-header .primary-nav{width:100%;max-width:1200px;margin:0 auto;padding:0 25px;min-height:74px;border:1px solid #33415b;border-radius:999px;background:#0f172af5;box-shadow:0 8px 28px #07142624;backdrop-filter:blur(16px);gap:24px}
+.single-header .primary-nav>.logo{background:transparent;padding:0;border:0;border-radius:0;box-shadow:none}
+.single-header .primary-nav>.logo img{width:150px;height:54px;object-fit:contain;filter:none;display:block}
+.single-header .premium-mega{left:22px;right:22px;top:calc(100% - 2px);border-radius:18px}
+@media(max-width:1050px){.single-header .primary-nav{padding:0 20px;gap:18px}.single-header .primary-nav>.logo img{width:134px;height:50px}}
+@media(max-width:760px){.site-header.single-header{padding:10px 14px}.single-header .primary-nav{padding:0 19px;min-height:68px;gap:14px}.single-header .primary-nav>.logo img{width:128px;height:46px}.single-header .mobile-panel{max-height:calc(100dvh - 115px);right:-6px}}
+@media(max-width:480px){.site-header.single-header{padding:9px 11px}.single-header .primary-nav{padding:0 15px;min-height:64px;gap:10px}.single-header .primary-nav>.logo img{width:117px;height:44px}.single-header .nav-actions{gap:12px}}
