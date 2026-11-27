@@ -48,3 +48,25 @@ html[data-theme=dark] .admin-content .badge{background:#203b5f;color:#c2dcff!imp
 html[data-theme=dark] .admin-content :is(.badge.s-delivered,.badge.live-badge){background:#183d38;color:#b4f0d5!important}
 html[data-theme=dark] .admin-content .badge.test-badge{background:#44351e;color:#ffe3af!important}
 }
+
+/* Legacy workspace rules force light surfaces with !important. Override only
+   their bounded components, scoped to the owner's dark workspace. */
+@media screen {
+html[data-theme=dark] #admin-app :is(.metric,.metric-accent){background:#132137!important;border-color:#304866!important;box-shadow:none;color:#e5efff}
+html[data-theme=dark] #admin-app .metric strong{color:#edf4ff}
+html[data-theme=dark] #admin-app :is(.metric>span,.metric small){color:#b5c9e5}
+html[data-theme=dark] #admin-app :is(.directory-search,.deliverable-card,.inbox-controls,.customer-project-row,.inbox-row,.fulfillment-panel,.fulfillment-step,.fulfillment-owner-action,.availability,.delivery-report){background:#14243b;color:#c7d8ef;border-color:#344c6c}
+html[data-theme=dark] #admin-app :is(.deliverable-card h2,.fulfillment-panel h3,.fulfillment-step strong,.inbox-identity strong){color:#edf4ff}
+html[data-theme=dark] #admin-app :is(.deliverable-card p,.fulfillment-panel p,.fulfillment-step small,.report-customer,.inbox-row p){color:#b6c9e4}
+html[data-theme=dark] #admin-app :is(.owner-brief,.owner-scope,.history-row,.private-progress){border-color:#344c6c;color:#b9cde8}
+html[data-theme=dark] #admin-app :is(.fulfillment-number,.delivery-status,.nav-badge){background:#25446b!important;color:#c6e1ff!important;border-color:#41658f!important}
+html[data-theme=dark] #admin-app .fulfillment-step.current{border-color:#5395f9;box-shadow:0 0 0 1px #5395f9}
+html[data-theme=dark] #admin-app .fulfillment-step.current .fulfillment-number{background:#286ae6!important;color:#fff!important}
+html[data-theme=dark] #admin-app .fulfillment-step.attention,html[data-theme=dark] #admin-app .owner-revision{background:#392e1e;color:#ffe0ad;border-color:#957338}
+html[data-theme=dark] #admin-app :is(.badge,.s-requested,.s-accepted,.s-in_progress,.s-delivered,.s-revision_requested,.s-declined){background:#233b5c!important;color:#d1e4ff!important;border-color:#3e5a80!important}
+html[data-theme=dark] #admin-app :is(.s-delivered,.live-badge){background:#183f37!important;color:#b9f1d9!important;border-color:#3d7767!important}
+html[data-theme=dark] #admin-app .s-in_progress{background:#302b51!important;color:#ddd4ff!important;border-color:#65558d!important}
+html[data-theme=dark] #admin-app :is(.s-revision_requested,.test-badge){background:#44351e!important;color:#ffe3af!important;border-color:#957338!important}
+html[data-theme=dark] #admin-app .s-declined{background:#49282f!important;color:#ffd0d5!important;border-color:#965663!important}
+html[data-theme=dark] #admin-app .topbar-parent{color:#a6bbd8!important}
+}
