@@ -19,3 +19,7 @@ body{background:#f8fafc;color:#0f172a;font-family:Arial,Helvetica,sans-serif;lin
 @media(prefers-reduced-motion:reduce){.scan-scene *,.scan-scene *:after{animation:none!important;transition:none!important}.scan-sweep{display:none}.premium-hero:before{filter:none}.scan-scene .scene-tilt{transform:none}.scan-scene .motion-toggle{display:none}}
 
 .footer-policy-links{display:flex;flex-wrap:wrap;gap:12px 20px;margin:20px 0;font-size:12px}.footer-policy-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* White wordmark belongs directly on the dark footer, without a white badge. */
+.footer-complete .footer-brand>.logo{background:transparent;padding:0;border:0;border-radius:0;box-shadow:none}
+.footer-complete .footer-brand>.logo img{width:170px;height:64px;object-fit:contain;filter:none;display:block}
