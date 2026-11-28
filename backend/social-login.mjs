@@ -84,6 +84,6 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
    user=await env.DB.prepare('SELECT * FROM customer_users WHERE id=?').bind(id).first();
   }
   const responseHeaders=new Headers(clear);for(const [name,value] of Object.entries(await startSession(user)))responseHeaders.append(name,value);
-  responseHeaders.set('Location','/account/?social='+(flow.user_id?'linked':'success')+(flow.user_id?'#account':''));return new Response(null,{status:303,headers:responseHeaders});
+  responseHeaders.set('Location','/account/?social='+(flow.user_id?'linked':'success')+(flow.user_id?'#my-account':''));return new Response(null,{status:303,headers:responseHeaders});
  }catch{return redirect('failed',clear);}
 }
