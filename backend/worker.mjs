@@ -84,7 +84,7 @@ export default {async scheduled(controller,env,ctx){
       return respond({service:'zikap-orders-api',version:'runtime-checks-3',ready,checks,adminSecretStatus,orders:ready,websiteAudit:ready&&typeof HTMLRewriter==='function',orderHistory:ready&&await historyReady(env),customerAccounts:ready&&await accountsReady(env),automaticUrlAudit:ready&&typeof HTMLRewriter==='function',websiteAuditScope:'up to 3 public source-HTML pages',payments:ready&&paymentSetup.ready,paymentChecks:paymentSetup.checks,emailNotifications,aiReviews},ready?200:503);
     }
     if(!env.DB||!env.ADMIN_TOKEN||env.ADMIN_TOKEN.length<32)throw new ApiError('Order service is not configured.',503);
-    if(path==='/catalog'&&req.method==='GET'){await rate(req,env,'catalog-read',600);const catalog=await serviceCatalog(env,ApiError);return respond({services:catalog.services});}
+    if((path==='/catalog'||path==='/account-api/catalog')&&req.method==='GET'){await rate(req,env,'catalog-read',600);const catalog=await serviceCatalog(env,ApiError);return respond({services:catalog.services});}
     if(path==='/website-audit')return respond(await auditRoute(req,env,{ApiError,hash,jsonBody,rate}));
     if(path==='/stripe/webhook'&&req.method==='POST')return respond(await stripeWebhook(req,env,ApiError));
     if(path.startsWith('/account-api/')){
