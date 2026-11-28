@@ -81,3 +81,46 @@ body:not(.signed-in) .nav img{filter:none;content:url('/account/zikap-logo-light
 #login-motion-toggle{display:block;margin:0 auto 18px;border:1px solid #7299ca45;border-radius:20px;background:#0a1930bb;color:#b7d1ef;padding:8px 15px;font:inherit;font-size:13px;cursor:pointer}
 }
 @media print{#login-network,#login-motion-toggle{display:none}}
+
+/* Compact auth layout, with room for provider buttons and longer error messages. */
+@media screen {
+body:not(.signed-in) main.wrap{width:min(960px,92%)}
+body:not(.signed-in) .nav{min-height:76px}
+body:not(.signed-in) #app-status{font-size:13px;line-height:1.5;margin:8px 0 12px}
+#auth{grid-template-columns:minmax(0,.95fr) minmax(0,1fr);margin:12px auto 22px;border-radius:22px}
+#auth .auth-card,#auth .auth-card:has(#register-form:not([hidden])){min-height:0;padding:26px 30px}
+#auth .auth-options{margin-bottom:18px;padding:4px}
+#auth .auth-options button{padding:8px 10px}
+#auth .auth-card h2,#auth #register-form h2{font-size:27px;line-height:1.2;margin:4px 0 8px}
+#auth .auth-card .login-subtitle{font-size:14px;margin-bottom:16px}
+#auth .auth-card label:not(.check,.social-consent){margin:12px 0 5px;font-size:14px}
+#auth .auth-card input:not([type=checkbox]){min-height:44px;padding:10px 12px}
+#auth .auth-card form>.btn{min-height:44px;margin-top:16px}
+#auth .auth-card form>p[role=status]:empty{margin:0}
+#auth .social-login{margin:0 0 16px}
+#auth .social-button{min-height:44px;padding:9px 10px;font-size:14px}
+#auth .social-divider{margin:12px 0 0}
+#auth .social-consent{margin:10px 0 0;font-size:12px;line-height:1.45}
+#auth .social-consent input{min-height:16px;width:16px;height:16px}
+#auth .login-scene{min-height:0;padding:30px 28px 20px}
+#auth .login-scene h1{font-size:clamp(28px,3vw,38px);margin:4px 0 12px}
+#auth .login-scene-copy p{font-size:14px;line-height:1.6}
+#auth .login-art{min-height:280px;margin-top:12px}
+#auth .login-characters{scale:.82;transform-origin:bottom left}
+#auth .scene-chart{width:138px;padding:11px}
+#auth .scene-search{padding:10px;gap:8px}
+body:not(.signed-in)>footer{padding:10px 0 16px}
+@media(max-width:760px){
+ body:not(.signed-in) main.wrap{width:min(480px,92%)}
+ body:not(.signed-in) .nav{min-height:66px}
+ #auth{grid-template-columns:1fr;margin-top:8px;border-radius:18px}
+ #auth .login-scene{min-height:0;padding:20px;grid-template-columns:1fr 1fr;gap:8px}
+ #auth .login-scene h1{font-size:25px;margin:0 0 8px}
+ #auth .login-scene-copy p{font-size:12px;line-height:1.5;margin-bottom:0}
+ #auth .login-art{min-height:145px;margin:0}
+ #auth .login-characters{scale:.43;left:44%;bottom:-8px}
+ #auth .auth-card,#auth .auth-card:has(#register-form:not([hidden])){padding:22px 24px}
+ #auth .auth-card h2,#auth #register-form h2{font-size:25px}
+}
+@media(max-width:390px){#auth .auth-card,#auth .auth-card:has(#register-form:not([hidden])){padding:20px 18px}#auth .login-scene{padding:18px 16px}#auth .login-scene h1{font-size:22px}#auth .login-characters{scale:.38}}
+}
