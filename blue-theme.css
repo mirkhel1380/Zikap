@@ -43,3 +43,6 @@ body{background:#f8fafc;color:#0f172a;font-family:Arial,Helvetica,sans-serif;lin
 .single-header .resource-submenu .nav-service-item small{font-size:11px;line-height:1.4;max-width:none}
 .single-header .resource-submenu .nav-service-icon{flex:0 0 21px;width:21px}
 .single-header .resource-submenu .nav-service-icon svg{width:21px;height:21px}
+
+/* Keep the illustration's soft halo without a rectangular hero-wide glow edge. */
+@media screen{.premium-hero::before{display:none}}
