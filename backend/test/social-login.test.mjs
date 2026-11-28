@@ -22,7 +22,7 @@ test('start fails closed without configuration and requires same-origin consent 
  const{env,db}=setup();try{delete env.GOOGLE_CLIENT_SECRET;assert.equal((await begin(env)).status,503);env.GOOGLE_CLIENT_SECRET='fixture';assert.equal((await begin(env,'google',{})).status,400);assert.equal((await call(env,'/account-api/oauth/google/start','POST',{consent:true},null,'https://evil.example')).status,403);assert.equal((await begin(env,'google',{consent:true,link:true})).status,401);const flow=await begin(env),url=new URL(flow.body.url);assert.equal(url.searchParams.get('code_challenge_method'),'S256');assert.equal(url.searchParams.get('redirect_uri'),origin+'/account-api/oauth/google/callback');assert.match(flow.headers.get('set-cookie'),/HttpOnly; SameSite=Lax/);assert.equal(url.searchParams.has('client_secret'),false);}finally{db.close();}
 });
 test('state and browser binding block login CSRF, cancellation and expired flows',async()=>{
- const{env,db}=setup();try{const flow=await begin(env);assert.equal((await callback(env,'google',{...flow,cookie:''})).headers.get('location'),'/account/?social=expired');assert.equal(db.prepare('SELECT count(*) n FROM customer_oauth_flows').get().n,1);assert.equal((await callback(env,'google',flow,{error:'access_denied'})).headers.get('location'),'/account/?social=cancelled');const expired=await begin(env);db.prepare('UPDATE customer_oauth_flows SET expires_at=0').run();assert.equal((await callback(env,'google',expired)).headers.get('location'),'/account/?social=expired');assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);}finally{db.close();}
+ const{env,db}=setup();try{const flow=await begin(env);assert.equal((await callback(env,'google',{...flow,cookie:''})).headers.get('location'),'/account/?social=expired');assert.equal(db.prepare('SELECT count(*) n FROM customer_oauth_flows').get().n,1);assert.equal((await callback(env,'google',flow,{error:'access_denied'})).headers.get('location'),'/account/?social=authorization_denied');const expired=await begin(env);db.prepare('UPDATE customer_oauth_flows SET expires_at=0').run();assert.equal((await callback(env,'google',expired)).headers.get('location'),'/account/?social=expired');assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);}finally{db.close();}
 });
 test('Google and Apple callbacks verify real signed fixture JWTs; replay and email merging are blocked',async()=>{
  const original=globalThis.fetch;let nonce,provider;
@@ -59,4 +59,16 @@ export default{async fetch(){const req=new Request('https://provider.example/tok
  const{env,db}=setup(),original=globalThis.fetch;let calls=0;
  globalThis.fetch=async(input,options)=>{calls++;assert.equal(input,'https://oauth2.googleapis.com/token');assert.equal(options.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://untrusted.example/collect'}});};
  try{const result=await callback(env,'google',await begin(env));assert.equal(result.headers.get('location'),'/account/?social=exchange_failed');assert.equal(calls,1);assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);}finally{globalThis.fetch=original;db.close();}
+});
+
+test('provider authorization errors are not misreported as user cancellation',async()=>{
+ const{env,db}=setup();
+ try{
+  const expected={access_denied:'authorization_denied',user_cancelled_authorize:'cancelled',invalid_request:'authorization_request',invalid_scope:'authorization_request',unauthorized_client:'client_config',server_error:'provider_unavailable',temporarily_unavailable:'provider_unavailable',unknown_sensitive_response:'authorization_failed'};
+  for(const [error,category]of Object.entries(expected)){
+   const flow=await begin(env,'google',{consent:true,reauthorize:true});assert.equal(new URL(flow.body.url).searchParams.get('prompt'),'select_account consent');
+   const response=await callback(env,'google',flow,{error,error_description:'sensitive-provider-description'});assert.equal(response.headers.get('location'),'/account/?social='+category);assert.equal([...response.headers.values()].join('').includes('sensitive'),false);assert.equal(db.prepare('SELECT count(*) n FROM customer_oauth_flows').get().n,0);
+  }
+  assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);
+ }finally{db.close();}
 });

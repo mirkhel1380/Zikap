@@ -42,7 +42,7 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   await env.DB.prepare('INSERT INTO customer_oauth_flows (state_hash,browser_hash,provider,nonce,verifier,user_id,credential_hash,expires_at) VALUES (?,?,?,?,?,?,?,?)').bind(await hash(state),await hash(browser),provider,nonce,verifier,user?.id||null,user?.password_hash||null,now+600).run();
   const target=new URL(config.authorize),clientId=env[provider.toUpperCase()+'_CLIENT_ID'].trim();
   const params={client_id:clientId,redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback',response_type:'code',scope:provider==='google'?'openid email profile':'name email',state,nonce};
-  if(provider==='google'){params.code_challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');params.code_challenge_method='S256';params.prompt='select_account';}else params.response_mode='form_post';
+  if(provider==='google'){params.code_challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');params.code_challenge_method='S256';params.prompt=body.reauthorize===true?'select_account consent':'select_account';}else params.response_mode='form_post';
   for(const [key,value] of Object.entries(params))target.searchParams.set(key,value);
   return{body:{url:target.href},headers:{'Set-Cookie':flowCookie(provider,browser)}};
  }
@@ -56,7 +56,11 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   // Atomic consumption prevents replays, including concurrent callback requests.
   const flow=await env.DB.prepare('DELETE FROM customer_oauth_flows WHERE state_hash=? AND browser_hash=? AND provider=? AND expires_at>? RETURNING *').bind(await hash(state),await hash(browser),provider,Math.floor(Date.now()/1000)).first();
   if(!flow)return redirect('expired',clear);
-  if(params.has('error'))return redirect('cancelled',clear);
+  const authorizationError=params.get('error');
+  if(authorizationError){
+   const category=authorizationError==='user_cancelled_authorize'?'cancelled':authorizationError==='access_denied'?'authorization_denied':['invalid_request','invalid_scope','unsupported_response_type'].includes(authorizationError)?'authorization_request':['invalid_client','unauthorized_client','deleted_client'].includes(authorizationError)?'client_config':['server_error','temporarily_unavailable'].includes(authorizationError)?'provider_unavailable':'authorization_failed';
+   return redirect(category,clear);
+  }
   if(!(await socialProviders(env))[provider])return redirect('unavailable',clear);
   const code=params.get('code');if(!code||code.length>4096)return redirect('failed',clear);
   const clientId=env[provider.toUpperCase()+'_CLIENT_ID'].trim();
