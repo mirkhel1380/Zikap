@@ -72,3 +72,9 @@ html[data-theme=dark] body.signed-in .account-tabs button[aria-selected=true] sm
 html[data-theme=dark] body.signed-in :is(.performance-filters label,.file-label){background:#132137!important;border-color:#3b5478!important}
 html[data-theme=dark] body.signed-in .skip{background:#1a4baf;color:#fff}
 }
+@media screen {
+/* First-time Google/Apple accounts see this onboarding panel before any projects exist. */
+html[data-theme=dark] body.signed-in .getting-started{background:linear-gradient(135deg,#172c49,#132137)!important;border-color:#375273!important}
+html[data-theme=dark] body.signed-in .getting-started-number{background:#244775!important;color:#d3e7ff!important}
+html[data-theme=dark] body.signed-in .getting-started .getting-started-footnote a{color:#b2d2ff!important}
+}

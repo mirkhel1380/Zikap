@@ -124,3 +124,6 @@ body:not(.signed-in)>footer{padding:10px 0 16px}
 }
 @media(max-width:390px){#auth .auth-card,#auth .auth-card:has(#register-form:not([hidden])){padding:20px 18px}#auth .login-scene{padding:18px 16px}#auth .login-scene h1{font-size:22px}#auth .login-characters{scale:.38}}
 }
+@media screen {
+#auth .social-consent,#auth #register-form .check{font-size:14px;line-height:1.4}
+}
