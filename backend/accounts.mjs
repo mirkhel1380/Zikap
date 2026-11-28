@@ -65,7 +65,7 @@ export async function accountRoute(req,env,h){
  }
  if(path==='/account-api/login'&&req.method==='POST'){
   await rate(req,env,'account-login',20);const data=await jsonBody(req,4000),email=emailOf(data.email),password=passwordOf(data.password);
-  await rate(req,env,'account-identity-'+await hash(email),10);
+  await rate(req,env,'account-identity',10,await hash(email));
   const user=await env.DB.prepare('SELECT * FROM customer_users WHERE email=?').bind(email).first();
   const derived=await passwordHash(password,user?.password_salt||'0'.repeat(64));
   if(!user||!equal(derived,user.password_hash))throw new ApiError('Email or password is incorrect.',401);

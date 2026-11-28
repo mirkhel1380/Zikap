@@ -1,3 +1,4 @@
+import {transportSecurity} from './security-headers.mjs';
 import {aiReadiness} from './ai-reviews.mjs';
 import {emailReadiness,dispatchNotifications} from './notifications.mjs';
 import {auditRoute} from './website-audit.mjs';
@@ -34,10 +35,10 @@ async function jsonBody(req,max=20000){
   while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>max){await reader.cancel();throw new ApiError('Request too large.',413);}parts.push(value);}
   try{const all=new Uint8Array(length);let pos=0;for(const p of parts){all.set(p,pos);pos+=p.length;}const parsed=JSON.parse(new TextDecoder().decode(all));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Invalid JSON object');return parsed;}catch{throw new ApiError('Invalid JSON.');}
 }
-async function rate(req,env,kind,limit){
+async function rate(req,env,kind,limit,identity=''){
   const now=Math.floor(Date.now()/1000),window=Math.floor(now/3600);
   const ip=req.headers.get('CF-Connecting-IP')||'local';
-  const key=kind+':'+window+':'+await hash(ip);
+  const key=kind+':'+window+':'+await hash(identity||ip);
   const r=await env.DB.prepare('INSERT INTO rate_limits (key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(key,(window+1)*3600).first();
   if(r.count>limit)throw new ApiError('Too many requests. Please try again in the next hour.',429);
   await env.DB.prepare('DELETE FROM rate_limits WHERE expires < ?').bind(now).run();
@@ -53,7 +54,7 @@ export default {async scheduled(controller,env,ctx){
 },async fetch(req,env,ctx){
   const origin=req.headers.get('origin'),requestOrigin=new URL(req.url).origin;
   const allowedOrigin=origin!==null&&(origin===env.ALLOWED_ORIGIN||origin===env.CUSTOM_SITE_ORIGIN);
-  const headers={'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'};
+  const headers={...transportSecurity,'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'};
   if(allowedOrigin){headers['Access-Control-Allow-Origin']=origin;headers['Access-Control-Allow-Methods']='GET,POST,PATCH,OPTIONS,DELETE';headers['Access-Control-Allow-Headers']='Content-Type,Authorization';}
   const respond=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{...headers,...extra}});
   if(origin&&!allowedOrigin&&origin!==requestOrigin)return respond({error:'Origin not allowed.'},403);
@@ -64,6 +65,7 @@ export default {async scheduled(controller,env,ctx){
       if(!['GET','HEAD'].includes(req.method))throw new ApiError('Method not allowed.',405);
       if(!env.ACCOUNT_ASSETS)throw new ApiError('Customer accounts are being prepared. Please return shortly.',503);
       const asset=await env.ACCOUNT_ASSETS.fetch(req),secured=new Headers(asset.headers);
+      for(const [name,value] of Object.entries(transportSecurity))secured.set(name,value);
       secured.set('Cache-Control','no-store');secured.set('X-Content-Type-Options','nosniff');secured.set('Referrer-Policy','no-referrer');secured.set('X-Frame-Options','DENY');
       secured.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
       return new Response(asset.body,{status:asset.status,headers:secured});
