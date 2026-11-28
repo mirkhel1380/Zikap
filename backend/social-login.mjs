@@ -7,6 +7,8 @@ const flowCookie=(provider,value,age=600)=>`__Host-zikap_oauth_${provider}=${val
 const setting=(env,name)=>typeof env[name]==='string'&&env[name].trim().length>0;
 export async function socialReady(env){try{await env.DB.prepare('SELECT provider,subject,user_id FROM customer_identities LIMIT 1').first();await env.DB.prepare('SELECT state_hash FROM customer_oauth_flows LIMIT 1').first();return true;}catch{return false;}}
 export async function socialProviders(env){const schema=await socialReady(env);return{google:schema&&setting(env,'GOOGLE_CLIENT_ID')&&setting(env,'GOOGLE_CLIENT_SECRET'),apple:schema&&['APPLE_CLIENT_ID','APPLE_TEAM_ID','APPLE_KEY_ID','APPLE_PRIVATE_KEY'].every(n=>setting(env,n))};}
+// Workerd rejects redirect:error before dispatch. Manual mode also prevents forwarding secrets.
+export function tokenRequestOptions(body){return{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,redirect:'manual',signal:AbortSignal.timeout(10000)};}
 export async function verifyIdentity(token,provider,clientId,nonce,keys){
  const {payload}=await jwtVerify(token,keys||(provider==='google'?googleKeys:appleKeys),{issuer:providers[provider].issuer,audience:clientId,algorithms:['RS256'],requiredClaims:['sub','iat','exp','nonce'],clockTolerance:5});
  if(payload.nonce!==nonce||typeof payload.sub!=='string'||!payload.sub||payload.sub.length>255||payload.azp&&payload.azp!==clientId)throw new Error('Identity mismatch');
@@ -61,7 +63,7 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   const body=new URLSearchParams({grant_type:'authorization_code',code,client_id:clientId,client_secret:provider==='google'?env.GOOGLE_CLIENT_SECRET.trim():await appleSecret(env),redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback'});
   if(provider==='google')body.set('code_verifier',flow.verifier);
   phase='exchange';
-  const response=await fetch(config.token,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,redirect:'error',signal:AbortSignal.timeout(10000)});
+  const response=await fetch(config.token,tokenRequestOptions(body));
   if(!response.ok){
    let error='';try{error=(await response.json()).error;}catch{}
    const status=['invalid_client','unauthorized_client','deleted_client'].includes(error)?'client_config':error==='invalid_grant'?'grant_expired':error==='redirect_uri_mismatch'?'redirect_config':'exchange_failed';

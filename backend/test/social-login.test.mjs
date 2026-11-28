@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {generateKeyPair,exportJWK,exportPKCS8,SignJWT,createLocalJWKSet} from 'jose';
 import {setupAccounts,call} from './accounts.test.mjs';
 import worker from '../worker.mjs';
-import {verifyIdentity} from '../social-login.mjs';
+import {verifyIdentity,tokenRequestOptions} from '../social-login.mjs';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {deployWithRuntimeSecret} from '../deploy.mjs';
 const rsa=await generateKeyPair('RS256',{extractable:true}),jwk={...await exportJWK(rsa.publicKey),kid:'fixture-key',alg:'RS256',use:'sig'},keys=createLocalJWKSet({keys:[jwk]});
 const ec=await generateKeyPair('ES256',{extractable:true}),pem=await exportPKCS8(ec.privateKey),origin='https://api.example';
@@ -49,4 +50,13 @@ test('provider failures expose only safe categories and trim pasted credential w
   for(const [providerError,category]of [['invalid_client','client_config'],['invalid_grant','grant_expired'],['redirect_uri_mismatch','redirect_config'],['unknown-sensitive-value','exchange_failed']]){error=providerError;const flow=await begin(env);assert.equal(new URL(flow.body.url).searchParams.get('client_id'),'fixture.google.client');const result=await callback(env,'google',flow);assert.equal(result.headers.get('location'),'/account/?social='+category);assert.equal([...result.headers.values()].join('').includes('sensitive-'),false);}
   throws=true;assert.equal((await callback(env,'google',await begin(env))).headers.get('location'),'/account/?social=exchange_failed');assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);
  }finally{globalThis.fetch=original;db.close();}
+});
+
+test('provider token request is accepted by actual Cloudflare runtime and refuses redirects',async()=>{
+ const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:`${tokenRequestOptions.toString()}
+export default{async fetch(){const req=new Request('https://provider.example/token',tokenRequestOptions(new URLSearchParams({code:'fixture-code',client_secret:'fixture-secret'})));return Response.json({redirect:req.redirect,method:req.method,type:req.headers.get('Content-Type'),body:await req.text()});}}`,compatibilityDate:'2026-10-29'}));
+ try{const result=await(await mf.dispatchFetch('https://test.example/')).json();assert.equal(result.redirect,'manual');assert.equal(result.method,'POST');assert.equal(result.type,'application/x-www-form-urlencoded');assert.equal(new URLSearchParams(result.body).get('code'),'fixture-code');}finally{await mf.dispose();}
+ const{env,db}=setup(),original=globalThis.fetch;let calls=0;
+ globalThis.fetch=async(input,options)=>{calls++;assert.equal(input,'https://oauth2.googleapis.com/token');assert.equal(options.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://untrusted.example/collect'}});};
+ try{const result=await callback(env,'google',await begin(env));assert.equal(result.headers.get('location'),'/account/?social=exchange_failed');assert.equal(calls,1);assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);}finally{globalThis.fetch=original;db.close();}
 });
