@@ -41,3 +41,12 @@ test('existing customers explicitly link a provider; password changes invalidate
   flow=await begin(env,'google',{consent:true,link:true},account.cookie);nonce=new URL(flow.body.url).searchParams.get('nonce');db.prepare("UPDATE customer_users SET password_hash='changed-fixture-hash'").run();assert.equal((await callback(env,'google',flow)).headers.get('location'),'/account/?social=conflict');
  }finally{globalThis.fetch=original;db.close();}
 });
+test('provider failures expose only safe categories and trim pasted credential whitespace',async()=>{
+ const{env,db}=setup(),original=globalThis.fetch;let error='invalid_client',throws=false;
+ env.GOOGLE_CLIENT_ID='  fixture.google.client\n';env.GOOGLE_CLIENT_SECRET=' fixture-google-secret\n';
+ globalThis.fetch=async(input,options)=>{assert.equal(new URLSearchParams(options.body).get('client_secret'),'fixture-google-secret');assert.equal(new URLSearchParams(options.body).get('client_id'),'fixture.google.client');if(throws)throw Error('sensitive-provider-response');return Response.json({error,error_description:'sensitive-provider-response',access_token:'sensitive-fixture-token'},{status:400});};
+ try{
+  for(const [providerError,category]of [['invalid_client','client_config'],['invalid_grant','grant_expired'],['redirect_uri_mismatch','redirect_config'],['unknown-sensitive-value','exchange_failed']]){error=providerError;const flow=await begin(env);assert.equal(new URL(flow.body.url).searchParams.get('client_id'),'fixture.google.client');const result=await callback(env,'google',flow);assert.equal(result.headers.get('location'),'/account/?social='+category);assert.equal([...result.headers.values()].join('').includes('sensitive-'),false);}
+  throws=true;assert.equal((await callback(env,'google',await begin(env))).headers.get('location'),'/account/?social=exchange_failed');assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);
+ }finally{globalThis.fetch=original;db.close();}
+});

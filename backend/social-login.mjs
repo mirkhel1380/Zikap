@@ -38,7 +38,7 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   const state=random(),browser=random(),nonce=random(),verifier=random(),now=Math.floor(Date.now()/1000);
   await env.DB.prepare('DELETE FROM customer_oauth_flows WHERE expires_at<=?').bind(now).run();
   await env.DB.prepare('INSERT INTO customer_oauth_flows (state_hash,browser_hash,provider,nonce,verifier,user_id,credential_hash,expires_at) VALUES (?,?,?,?,?,?,?,?)').bind(await hash(state),await hash(browser),provider,nonce,verifier,user?.id||null,user?.password_hash||null,now+600).run();
-  const target=new URL(config.authorize),clientId=env[provider.toUpperCase()+'_CLIENT_ID'];
+  const target=new URL(config.authorize),clientId=env[provider.toUpperCase()+'_CLIENT_ID'].trim();
   const params={client_id:clientId,redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback',response_type:'code',scope:provider==='google'?'openid email profile':'name email',state,nonce};
   if(provider==='google'){params.code_challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');params.code_challenge_method='S256';params.prompt='select_account';}else params.response_mode='form_post';
   for(const [key,value] of Object.entries(params))target.searchParams.set(key,value);
@@ -46,6 +46,7 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
  }
  const clear={'Set-Cookie':flowCookie(provider,'',0)};
  if(req.method!==(provider==='apple'?'POST':'GET'))return redirect('failed',clear);
+ let phase='response';
  try{
   await rate(req,env,'oauth-callback',40);
   const params=await callbackParams(req,ApiError),state=params.get('state')||'',browser=(req.headers.get('cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('__Host-zikap_oauth_'+provider+'='))?.split('=')[1]||'';
@@ -56,12 +57,20 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   if(params.has('error'))return redirect('cancelled',clear);
   if(!(await socialProviders(env))[provider])return redirect('unavailable',clear);
   const code=params.get('code');if(!code||code.length>4096)return redirect('failed',clear);
-  const clientId=env[provider.toUpperCase()+'_CLIENT_ID'];
-  const body=new URLSearchParams({grant_type:'authorization_code',code,client_id:clientId,client_secret:provider==='google'?env.GOOGLE_CLIENT_SECRET:await appleSecret(env),redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback'});
+  const clientId=env[provider.toUpperCase()+'_CLIENT_ID'].trim();
+  const body=new URLSearchParams({grant_type:'authorization_code',code,client_id:clientId,client_secret:provider==='google'?env.GOOGLE_CLIENT_SECRET.trim():await appleSecret(env),redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback'});
   if(provider==='google')body.set('code_verifier',flow.verifier);
+  phase='exchange';
   const response=await fetch(config.token,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,redirect:'error',signal:AbortSignal.timeout(10000)});
-  if(!response.ok)return redirect('failed',clear);const tokens=await response.json();
+  if(!response.ok){
+   let error='';try{error=(await response.json()).error;}catch{}
+   const status=['invalid_client','unauthorized_client','deleted_client'].includes(error)?'client_config':error==='invalid_grant'?'grant_expired':error==='redirect_uri_mismatch'?'redirect_config':'exchange_failed';
+   return redirect(status,clear);
+  }
+  const tokens=await response.json();
+  phase='identity';
   const identity=await verifyIdentity(tokens.id_token,provider,clientId,flow.nonce);
+  phase='account';
   let user=await env.DB.prepare('SELECT u.* FROM customer_identities i JOIN customer_users u ON u.id=i.user_id WHERE i.provider=? AND i.subject=?').bind(provider,identity.subject).first();
   if(flow.user_id){
    const owner=await env.DB.prepare('SELECT * FROM customer_users WHERE id=? AND password_hash=?').bind(flow.user_id,flow.credential_hash).first();
@@ -83,7 +92,8 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
    ]);
    user=await env.DB.prepare('SELECT * FROM customer_users WHERE id=?').bind(id).first();
   }
+  phase='session';
   const responseHeaders=new Headers(clear);for(const [name,value] of Object.entries(await startSession(user)))responseHeaders.append(name,value);
   responseHeaders.set('Location','/account/?social='+(flow.user_id?'linked':'success')+(flow.user_id?'#my-account':''));return new Response(null,{status:303,headers:responseHeaders});
- }catch{return redirect('failed',clear);}
+ }catch{return redirect({exchange:'exchange_failed',identity:'identity_failed',account:'account_failed',session:'session_failed'}[phase]||'failed',clear);}
 }
