@@ -78,3 +78,11 @@ html[data-theme=dark] body.signed-in .getting-started{background:linear-gradient
 html[data-theme=dark] body.signed-in .getting-started-number{background:#244775!important;color:#d3e7ff!important}
 html[data-theme=dark] body.signed-in .getting-started .getting-started-footnote a{color:#b2d2ff!important}
 }
+@media screen {
+html[data-theme=dark] body.signed-in :is(.payment-history-controls,.support-filters,.ai-recent-checks button){background:#132137!important;border-color:#344a68!important;color:#dce9fb}
+html[data-theme=dark] body.signed-in .ai-recent-checks button:hover{background:#203b60!important}
+html[data-theme=dark] body.signed-in .ai-recent-checks button small{color:#b3c6e0!important}
+html[data-theme=dark] body.signed-in :is(.tool-number,.ai-availability-state){background:#244775!important;color:#d3e7ff!important;border-color:#47668e}
+html[data-theme=dark] body.signed-in .ai-availability-state[data-state=ready]{background:#173f38!important;color:#b4ebd8!important;border-color:#396858}
+html[data-theme=dark] body.signed-in .ai-availability-state:is([data-state=paused],[data-state=customer-limit],[data-state=shared-limit]){background:#493719!important;color:#ffdfa1!important;border-color:#80633a}
+}
