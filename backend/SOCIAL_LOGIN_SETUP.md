@@ -1,4 +1,4 @@
-# Google and Apple customer sign-in
+# Customer sign-in
 
 The customer UI and server flow are implemented. A provider becomes available only after its runtime configuration and additive D1 schema are present. No credential belongs in static JavaScript, Git, screenshots, or chat.
 
@@ -6,7 +6,8 @@ The customer UI and server flow are implemented. A provider becomes available on
 
 Use a Web application OAuth client in the existing Google Cloud project. Publish/approve the consent screen for the intended audience; a Testing app is restricted to its test users.
 
-Authorized redirect URI (exact):
+Authorized redirect URIs (exact):
+`https://zikap.site/account-api/oauth/google/callback`
 `https://zikap.m-mirkhel20.workers.dev/account-api/oauth/google/callback`
 
 Set encrypted secrets on the **zikap** Worker:
@@ -15,20 +16,16 @@ Set encrypted secrets on the **zikap** Worker:
 
 Requests use authorization code flow with S256 PKCE, state, nonce, and only openid/email/profile scopes. Gmail inbox access is never requested.
 
-## Apple
+## Microsoft personal accounts
 
-Use the existing Sign in with Apple Services ID, associated primary App ID and Sign in with Apple key. Register the account hostname `zikap.m-mirkhel20.workers.dev` and exact return URL:
-`https://zikap.m-mirkhel20.workers.dev/account-api/oauth/apple/callback`
+In Microsoft Entra ID, create an app registration for personal Microsoft accounts. Select the Web platform. Register the exact return address for each account origin in use:
 
-Set encrypted secrets on the **zikap** Worker:
-- `APPLE_CLIENT_ID` — Services ID
-- `APPLE_TEAM_ID`
-- `APPLE_KEY_ID`
-- `APPLE_PRIVATE_KEY` — complete .p8 PEM contents (real newlines or escaped \n)
+- https://zikap.site/account-api/oauth/microsoft/callback
+- https://zikap.m-mirkhel20.workers.dev/account-api/oauth/microsoft/callback
 
-The server signs a five-minute Apple client-secret JWT at exchange time. The private key never leaves the server. Apple returns a cross-site form POST; only this exact callback is exempted from the normal origin check, and still requires an unexpired, single-use, browser-bound state plus verified provider identity. Its short-lived flow cookie is SameSite=None; the actual customer session remains SameSite=Lax.
+Set the application (client) ID as `MICROSOFT_CLIENT_ID` and the client secret **value** as `MICROSOFT_CLIENT_SECRET` on the production zikap Worker. A client secret has an expiry date and must be rotated before it expires.
 
-If using Apple Hide My Email, register/verify notification email sources with Apple's relay service so password resets and service emails can reach relay addresses.
+The button becomes visible after both settings and the identity table are available. For the first connection, customers sign in to a Zikap account, open My account → Security, and select Connect Microsoft. Subsequent sign-ins use the Microsoft button directly. The server requests only the openid scope and identifies the account by verified issuer and subject.
 
 ## Deploy and verify
 
@@ -36,10 +33,9 @@ If using Apple Hide My Email, register/verify notification email sources with Ap
 
 `GET /account-api/oauth/providers` exposes readiness booleans only. It does not disclose client IDs, keys, tokens or user information.
 
-New provider users receive normal customer sessions. Existing password accounts are deliberately not merged merely by matching email: sign in once using the password and connect the provider from My account → Security. Apple private relay addresses can be linked to the existing account in the same way. Password recovery can establish a local password for provider-created accounts. Social login grants no admin access.
+New provider users receive normal customer sessions. Existing password accounts are deliberately not merged merely by matching email: sign in once using the password and connect the provider from My account → Security. Password recovery can establish a local password for provider-created accounts. Social login grants no admin access.
 
-Validation: signed Google/Apple fixture ID tokens, nonce/audience/issuer/signature checks, cross-IP-safe throttling, same-origin consent, callback replay/expiry/browser binding, explicit linking and credential invalidation, and deployment secret isolation. A real provider login still needs to be tested after configuration by its account owner.
+Validation: signed Google fixture ID tokens, nonce/audience/issuer/signature checks, cross-IP-safe throttling, same-origin consent, callback replay/expiry/browser binding, explicit linking and credential invalidation, and deployment secret isolation. A real provider login still needs to be tested after configuration by its account owner.
 
 Official references:
 - https://developers.google.com/identity/openid-connect/openid-connect
-- https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web

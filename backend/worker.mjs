@@ -57,8 +57,7 @@ export default {async scheduled(controller,env,ctx){
   const headers={...transportSecurity,'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'};
   if(allowedOrigin){headers['Access-Control-Allow-Origin']=origin;headers['Access-Control-Allow-Methods']='GET,POST,PATCH,OPTIONS,DELETE';headers['Access-Control-Allow-Headers']='Content-Type,Authorization';}
   const respond=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{...headers,...extra}});
-  const appleCallback=req.method==='POST'&&new URL(req.url).pathname==='/account-api/oauth/apple/callback'&&origin==='https://appleid.apple.com';
-  if(origin&&!allowedOrigin&&origin!==requestOrigin&&!appleCallback)return respond({error:'Origin not allowed.'},403);
+  if(origin&&!allowedOrigin&&origin!==requestOrigin)return respond({error:'Origin not allowed.'},403);
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
   try{
     const path=new URL(req.url).pathname;

@@ -37,7 +37,7 @@ export async function accountRoute(req,env,h){
  if(path==='/account-api/status'&&req.method==='GET')return result({ready:await accountsReady(env),emailVerification:false,messageReadTracking:await messageReadsReady(env),projectMessages:await messagesReady(env),actionPlans:await actionsReady(env),payments:await paymentsReady(env),paymentTestMode:stripeConfigured(env)?!env.STRIPE_SECRET_KEY.includes('_live_'):null});
  if(!await accountsReady(env))throw new ApiError('Customer accounts are being prepared. Please return shortly.',503);
  // Cookie-authenticated writes are same-origin only; CORS does not replace this check.
- if(path!=='/account-api/oauth/apple/callback'&&!['GET','HEAD'].includes(req.method)&&req.headers.get('origin')!==new URL(req.url).origin)throw new ApiError('Open the account page and try again.',403);
+ if(!['GET','HEAD'].includes(req.method)&&req.headers.get('origin')!==new URL(req.url).origin)throw new ApiError('Open the account page and try again.',403);
  async function session(){
   const raw=(req.headers.get('cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||'';
   if(!/^[a-f0-9]{64}$/.test(raw))throw new ApiError('Please sign in to your account.',401);

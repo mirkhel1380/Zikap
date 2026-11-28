@@ -18,3 +18,10 @@ CREATE TABLE IF NOT EXISTS customer_oauth_flows (
  expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS customer_oauth_expiry ON customer_oauth_flows(expires_at);
+
+-- This file is replayed before every deployment. Keep existing identity records intact.
+CREATE TABLE IF NOT EXISTS customer_microsoft_identities (
+ subject TEXT PRIMARY KEY NOT NULL,
+ user_id TEXT NOT NULL UNIQUE REFERENCES customer_users(id) ON DELETE CASCADE,
+ created_at TEXT NOT NULL
+);
