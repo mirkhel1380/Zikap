@@ -1,4 +1,4 @@
-# Customer sign-in
+# Google customer sign-in
 
 The customer UI and server flow are implemented. A provider becomes available only after its runtime configuration and additive D1 schema are present. No credential belongs in static JavaScript, Git, screenshots, or chat.
 
@@ -15,17 +15,6 @@ Set encrypted secrets on the **zikap** Worker:
 - `GOOGLE_CLIENT_SECRET`
 
 Requests use authorization code flow with S256 PKCE, state, nonce, and only openid/email/profile scopes. Gmail inbox access is never requested.
-
-## Microsoft personal accounts
-
-In Microsoft Entra ID, create an app registration for personal Microsoft accounts. Select the Web platform. Register the exact return address for each account origin in use:
-
-- https://zikap.site/account-api/oauth/microsoft/callback
-- https://zikap.m-mirkhel20.workers.dev/account-api/oauth/microsoft/callback
-
-Set the application (client) ID as `MICROSOFT_CLIENT_ID` and the client secret **value** as `MICROSOFT_CLIENT_SECRET` on the production zikap Worker. A client secret has an expiry date and must be rotated before it expires.
-
-The button becomes visible after both settings and the identity table are available. For the first connection, customers sign in to a Zikap account, open My account → Security, and select Connect Microsoft. Subsequent sign-ins use the Microsoft button directly. The server requests only the openid scope and identifies the account by verified issuer and subject.
 
 ## Deploy and verify
 

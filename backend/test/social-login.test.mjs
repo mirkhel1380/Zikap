@@ -54,14 +54,14 @@ test('removed Apple option is never advertised or authorized',async()=>{
  const {env,db}=setup();
  try{
   const providers=await call(env,'/account-api/oauth/providers','GET');
-  assert.deepEqual(providers.body,{google:true,microsoft:false});
+  assert.deepEqual(providers.body,{google:true});
   const removed=await begin(env,'apple');
   assert.ok(removed.status>=400);
   assert.equal(db.prepare('SELECT count(*) n FROM customer_oauth_flows').get().n,0);
  }finally{db.close();}
 });
 test('social credentials go only to primary runtime via stdin, never child environment or logs',async()=>{
- const env={ADMIN_TOKEN:'fixture-owner-secret-longer-than-thirty-two-characters',GOOGLE_CLIENT_ID:'fixture-client-id',GOOGLE_CLIENT_SECRET:'fixture-google-secret',MICROSOFT_CLIENT_ID:'microsoft-client',MICROSOFT_CLIENT_SECRET:'microsoft-secret',APPLE_CLIENT_ID:'fixture-service-id',APPLE_TEAM_ID:'fixture-team-id',APPLE_KEY_ID:'fixture-key-id',APPLE_PRIVATE_KEY:'fixture-private-material'},calls=[],logs=[];await deployWithRuntimeSecret({env,run:async(args,input,childEnv)=>calls.push({args,input,childEnv}),log:v=>logs.push(v)});for(const c of calls)for(const [name,value]of Object.entries(env)){assert.equal(name in c.childEnv,false);assert.equal(c.args.join(' ').includes(value),false);assert.equal(logs.join('\n').includes(value),false);}const primary=calls.find(c=>c.args[0]==='secret'&&c.args.includes('./wrangler.jsonc'));assert.equal(JSON.parse(primary.input).GOOGLE_CLIENT_SECRET,env.GOOGLE_CLIENT_SECRET);assert.equal(JSON.parse(primary.input).MICROSOFT_CLIENT_SECRET,env.MICROSOFT_CLIENT_SECRET);assert.equal(JSON.parse(primary.input).APPLE_PRIVATE_KEY,undefined);assert.equal(JSON.parse(calls.at(-1).input).GOOGLE_CLIENT_SECRET,undefined);
+ const env={ADMIN_TOKEN:'fixture-owner-secret-longer-than-thirty-two-characters',GOOGLE_CLIENT_ID:'fixture-client-id',GOOGLE_CLIENT_SECRET:'fixture-google-secret',APPLE_CLIENT_ID:'fixture-service-id',APPLE_TEAM_ID:'fixture-team-id',APPLE_KEY_ID:'fixture-key-id',APPLE_PRIVATE_KEY:'fixture-private-material'},calls=[],logs=[];await deployWithRuntimeSecret({env,run:async(args,input,childEnv)=>calls.push({args,input,childEnv}),log:v=>logs.push(v)});for(const c of calls)for(const [name,value]of Object.entries(env)){assert.equal(name in c.childEnv,false);assert.equal(c.args.join(' ').includes(value),false);assert.equal(logs.join('\n').includes(value),false);}const primary=calls.find(c=>c.args[0]==='secret'&&c.args.includes('./wrangler.jsonc'));assert.equal(JSON.parse(primary.input).GOOGLE_CLIENT_SECRET,env.GOOGLE_CLIENT_SECRET);assert.equal(JSON.parse(primary.input).APPLE_PRIVATE_KEY,undefined);assert.equal(JSON.parse(calls.at(-1).input).GOOGLE_CLIENT_SECRET,undefined);
 });
 test('existing customers explicitly link a provider; password changes invalidate pending link requests',async()=>{
  const{env,db}=setup(),original=globalThis.fetch;let nonce;
@@ -102,46 +102,4 @@ test('provider authorization errors are not misreported as user cancellation',as
   }
   assert.equal(db.prepare('SELECT count(*) n FROM customer_sessions').get().n,0);
  }finally{db.close();}
-});
-
-test('personal Microsoft sign-in requires an explicit link and uses the signed subject',async()=>{
- const {env,db}=setup(),original=globalThis.fetch;
- Object.assign(env,{MICROSOFT_CLIENT_ID:'ms-client',MICROSOFT_CLIENT_SECRET:'ms-secret'});
- let nonce;
- const issuer='https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0';
- globalThis.fetch=async(input,options)=>{
-  if(String(input).endsWith('/keys'))return Response.json({keys:[jwk]});
-  assert.equal(String(input),'https://login.microsoftonline.com/consumers/oauth2/v2.0/token');
-  const exchanged=new URLSearchParams(options.body);
-  assert.equal(exchanged.get('client_secret'),'ms-secret');
-  assert.match(exchanged.get('code_verifier'),/^[a-f0-9]{64}$/);
-  const id_token=await new SignJWT({nonce}).setIssuer(issuer).setSubject('ms-customer').setAudience('ms-client')
-   .setIssuedAt().setExpirationTime('5m').setProtectedHeader({alg:'RS256',kid:'fixture-key'}).sign(rsa.privateKey);
-  return Response.json({id_token});
- };
- async function finish(flow,sessionCookie=''){
-  const url=new URL(flow.body.url);
-  assert.equal(url.origin,'https://login.microsoftonline.com');
-  assert.equal(url.searchParams.get('scope'),'openid');
-  assert.equal(url.searchParams.get('redirect_uri'),origin+'/account-api/oauth/microsoft/callback');
-  nonce=url.searchParams.get('nonce');
-  const params=new URLSearchParams({state:url.searchParams.get('state'),code:'fixture-code'});
-  const res=await worker.fetch(new Request(origin+'/account-api/oauth/microsoft/callback?'+params,{
-   headers:{Cookie:[flow.cookie,sessionCookie].filter(Boolean).join('; ')}
-  }),env);
-  return res.headers.get('location');
- }
- try{
-  assert.equal((await call(env,'/account-api/oauth/providers')).body.microsoft,true);
-  assert.equal(await finish(await begin(env,'microsoft')),'/account/?social=connect_microsoft');
-  const account=await call(env,'/account-api/register','POST',{name:'Customer',email:'customer@example.com',password:'fixture-password',consent:true});
-  const link=await begin(env,'microsoft',{consent:true,link:true},account.cookie);
-  assert.equal(await finish(link,account.cookie),'/account/?social=linked#my-account');
-  const signin=await begin(env,'microsoft');
-  assert.equal(await finish(signin),'/account/?social=success');
-  assert.equal(await finish(signin),'/account/?social=expired');
-  assert.equal(db.prepare('SELECT count(*) AS n FROM customer_users').get().n,1);
-  const wrongIssuer=await token('n',{},'https://other.example');
-  await assert.rejects(verifyIdentity(wrongIssuer,'microsoft','fixture.google.client','n',keys));
- }finally{globalThis.fetch=original;db.close();}
 });

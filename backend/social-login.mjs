@@ -1,36 +1,16 @@
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 const googleKeys=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
-const microsoftBase='https://login.microsoftonline.com/consumers';
-const providers={
- google:{
-  authorize:'https://accounts.google.com/o/oauth2/v2/auth',token:'https://oauth2.googleapis.com/token',
-  issuer:['https://accounts.google.com','accounts.google.com'],keys:googleKeys,scope:'openid email profile'
- },
- microsoft:{
-  authorize:microsoftBase+'/oauth2/v2.0/authorize',token:microsoftBase+'/oauth2/v2.0/token',
-  issuer:'https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0',
-  keys:createRemoteJWKSet(new URL(microsoftBase+'/discovery/v2.0/keys')),scope:'openid'
- }
-};
+const providers={google:{authorize:'https://accounts.google.com/o/oauth2/v2/auth',token:'https://oauth2.googleapis.com/token',issuer:['https://accounts.google.com','accounts.google.com']}};
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
 const flowCookie=(provider,value,age=600)=>`__Host-zikap_oauth_${provider}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
 const setting=(env,name)=>typeof env[name]==='string'&&env[name].trim().length>0;
 export async function socialReady(env){try{await env.DB.prepare('SELECT provider,subject,user_id FROM customer_identities LIMIT 1').first();await env.DB.prepare('SELECT state_hash FROM customer_oauth_flows LIMIT 1').first();return true;}catch{return false;}}
-export async function socialProviders(env){
- const schema=await socialReady(env);
- const google=schema&&setting(env,'GOOGLE_CLIENT_ID')&&setting(env,'GOOGLE_CLIENT_SECRET');
- let microsoft=false;
- if(schema&&setting(env,'MICROSOFT_CLIENT_ID')&&setting(env,'MICROSOFT_CLIENT_SECRET')){
-  try{await env.DB.prepare('SELECT subject,user_id FROM customer_microsoft_identities LIMIT 1').first();microsoft=true;}catch{}
- }
- return {google,microsoft};
-}
+export async function socialProviders(env){const schema=await socialReady(env);return{google:schema&&setting(env,'GOOGLE_CLIENT_ID')&&setting(env,'GOOGLE_CLIENT_SECRET')};}
 // Workerd rejects redirect:error before dispatch. Manual mode also prevents forwarding secrets.
 export function tokenRequestOptions(body){return{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,redirect:'manual',signal:AbortSignal.timeout(10000)};}
 export async function verifyIdentity(token,provider,clientId,nonce,keys){
- const {payload}=await jwtVerify(token,keys||providers[provider].keys,{issuer:providers[provider].issuer,audience:clientId,algorithms:['RS256'],requiredClaims:['sub','iat','exp','nonce'],clockTolerance:5});
+ const {payload}=await jwtVerify(token,keys||googleKeys,{issuer:providers[provider].issuer,audience:clientId,algorithms:['RS256'],requiredClaims:['sub','iat','exp','nonce'],clockTolerance:5});
  if(payload.nonce!==nonce||typeof payload.sub!=='string'||!payload.sub||payload.sub.length>255||payload.azp&&payload.azp!==clientId)throw new Error('Identity mismatch');
- if(provider==='microsoft')return {subject:payload.sub};
  const verified=payload.email_verified===true||payload.email_verified==='true';
  if(!verified||typeof payload.email!=='string'||payload.email.length>254||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email))throw new Error('Verified email required');
  return{subject:payload.sub,email:payload.email.toLowerCase(),name:typeof payload.name==='string'?payload.name.slice(0,100):''};
@@ -38,7 +18,7 @@ export async function verifyIdentity(token,provider,clientId,nonce,keys){
 export async function socialRoute(req,env,h,{session,startSession,passwordHash,random:accountRandom}){
  const {ApiError,hash,rate,jsonBody}=h,url=new URL(req.url),path=url.pathname;
  if(path==='/account-api/oauth/providers'&&req.method==='GET')return{body:await socialProviders(env)};
- const match=path.match(/^\/account-api\/oauth\/(google|microsoft)\/(start|callback)$/);if(!match)return null;
+ const match=path.match(/^\/account-api\/oauth\/(google)\/(start|callback)$/);if(!match)return null;
  const [,provider,action]=match,config=providers[provider];
  const redirect=(status,headers={})=>new Response(null,{status:303,headers:{Location:'/account/?social='+status,...headers}});
  if(action==='start'){
@@ -52,8 +32,8 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   await env.DB.prepare('DELETE FROM customer_oauth_flows WHERE expires_at<=?').bind(now).run();
   await env.DB.prepare('INSERT INTO customer_oauth_flows (state_hash,browser_hash,provider,nonce,verifier,user_id,credential_hash,expires_at) VALUES (?,?,?,?,?,?,?,?)').bind(await hash(state),await hash(browser),provider,nonce,verifier,user?.id||null,user?.password_hash||null,now+600).run();
   const target=new URL(config.authorize),clientId=env[provider.toUpperCase()+'_CLIENT_ID'].trim();
-  const params={client_id:clientId,redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback',response_type:'code',scope:config.scope,state,nonce};
-  params.code_challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');params.code_challenge_method='S256';params.prompt=provider==='google'&&body.reauthorize===true?'select_account consent':'select_account';
+  const params={client_id:clientId,redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback',response_type:'code',scope:'openid email profile',state,nonce};
+  params.code_challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');params.code_challenge_method='S256';params.prompt=body.reauthorize===true?'select_account consent':'select_account';
   for(const [key,value] of Object.entries(params))target.searchParams.set(key,value);
   return{body:{url:target.href},headers:{'Set-Cookie':flowCookie(provider,browser)}};
  }
@@ -75,7 +55,7 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   if(!(await socialProviders(env))[provider])return redirect('unavailable',clear);
   const code=params.get('code');if(!code||code.length>4096)return redirect('failed',clear);
   const clientId=env[provider.toUpperCase()+'_CLIENT_ID'].trim();
-  const body=new URLSearchParams({grant_type:'authorization_code',code,client_id:clientId,client_secret:env[provider.toUpperCase()+'_CLIENT_SECRET'].trim(),redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback'});
+  const body=new URLSearchParams({grant_type:'authorization_code',code,client_id:clientId,client_secret:env.GOOGLE_CLIENT_SECRET.trim(),redirect_uri:url.origin+'/account-api/oauth/'+provider+'/callback'});
   body.set('code_verifier',flow.verifier);
   phase='exchange';
   const response=await fetch(config.token,tokenRequestOptions(body));
@@ -88,41 +68,24 @@ export async function socialRoute(req,env,h,{session,startSession,passwordHash,r
   phase='identity';
   const identity=await verifyIdentity(tokens.id_token,provider,clientId,flow.nonce);
   phase='account';
-  let user;
-  if(provider==='microsoft'){
-   // Personal Microsoft accounts are identified by signed subject. Email aliases may change.
-   if(flow.user_id){
-    const current=await session();
-    if(current.id!==flow.user_id)return redirect('conflict',clear);
-    await env.DB.prepare(
-     'INSERT INTO customer_microsoft_identities (subject,user_id,created_at) SELECT ?,id,? FROM customer_users WHERE id=? AND password_hash=? ON CONFLICT DO NOTHING'
-    ).bind(identity.subject,new Date().toISOString(),current.id,flow.credential_hash).run();
-   }
-   user=await env.DB.prepare(
-    'SELECT u.* FROM customer_microsoft_identities i JOIN customer_users u ON u.id=i.user_id WHERE i.subject=?'
-   ).bind(identity.subject).first();
-   if(flow.user_id&&(!user||user.id!==flow.user_id||user.password_hash!==flow.credential_hash))return redirect('conflict',clear);
-   if(!user)return redirect('connect_microsoft',clear);
-  }else{
-   user=await env.DB.prepare('SELECT u.* FROM customer_identities i JOIN customer_users u ON u.id=i.user_id WHERE i.provider=? AND i.subject=?').bind(provider,identity.subject).first();
-   if(flow.user_id){
-    const owner=await env.DB.prepare('SELECT * FROM customer_users WHERE id=? AND password_hash=?').bind(flow.user_id,flow.credential_hash).first();
-    if(!owner||user&&user.id!==owner.id)return redirect('conflict',clear);
-    await env.DB.prepare('INSERT INTO customer_identities (provider,subject,user_id,created_at) VALUES (?,?,?,?) ON CONFLICT DO NOTHING').bind(provider,identity.subject,owner.id,new Date().toISOString()).run();
-    const linked=await env.DB.prepare('SELECT user_id FROM customer_identities WHERE provider=? AND subject=?').bind(provider,identity.subject).first();
-    if(linked?.user_id!==owner.id)return redirect('conflict',clear);user=owner;
-   }else if(!user){
-    // Never silently merge with an email/password account, even for a verified provider email.
-    if(await env.DB.prepare('SELECT id FROM customer_users WHERE email=?').bind(identity.email).first())return redirect('existing',clear);
-    const salt=accountRandom(),id=crypto.randomUUID(),created=new Date().toISOString();
-    const name=identity.name.replace(/[\x00-\x1f\x7f]/g,'').trim()||'Zikap customer';
-    const password=await passwordHash(accountRandom(),salt);
-    await env.DB.batch([
-     env.DB.prepare('INSERT INTO customer_users (id,email,name,password_hash,password_salt,recovery_hash,created_at) VALUES (?,?,?,?,?,?,?)').bind(id,identity.email,name,password,salt,'',created),
-     env.DB.prepare('INSERT INTO customer_identities (provider,subject,user_id,created_at) VALUES (?,?,?,?)').bind(provider,identity.subject,id,created)
-    ]);
-    user=await env.DB.prepare('SELECT * FROM customer_users WHERE id=?').bind(id).first();
-   }
+  let user=await env.DB.prepare('SELECT u.* FROM customer_identities i JOIN customer_users u ON u.id=i.user_id WHERE i.provider=? AND i.subject=?').bind(provider,identity.subject).first();
+  if(flow.user_id){
+   const owner=await env.DB.prepare('SELECT * FROM customer_users WHERE id=? AND password_hash=?').bind(flow.user_id,flow.credential_hash).first();
+   if(!owner||user&&user.id!==owner.id)return redirect('conflict',clear);
+   await env.DB.prepare('INSERT INTO customer_identities (provider,subject,user_id,created_at) VALUES (?,?,?,?) ON CONFLICT DO NOTHING').bind(provider,identity.subject,owner.id,new Date().toISOString()).run();
+   const linked=await env.DB.prepare('SELECT user_id FROM customer_identities WHERE provider=? AND subject=?').bind(provider,identity.subject).first();
+   if(linked?.user_id!==owner.id)return redirect('conflict',clear);user=owner;
+  }else if(!user){
+   // Never silently merge with an email/password account, even for a verified provider email.
+   if(await env.DB.prepare('SELECT id FROM customer_users WHERE email=?').bind(identity.email).first())return redirect('existing',clear);
+   const salt=accountRandom(),id=crypto.randomUUID(),created=new Date().toISOString();
+   const name=identity.name.replace(/[\x00-\x1f\x7f]/g,'').trim()||'Zikap customer';
+   const password=await passwordHash(accountRandom(),salt);
+   await env.DB.batch([
+    env.DB.prepare('INSERT INTO customer_users (id,email,name,password_hash,password_salt,recovery_hash,created_at) VALUES (?,?,?,?,?,?,?)').bind(id,identity.email,name,password,salt,'',created),
+    env.DB.prepare('INSERT INTO customer_identities (provider,subject,user_id,created_at) VALUES (?,?,?,?)').bind(provider,identity.subject,id,created)
+   ]);
+   user=await env.DB.prepare('SELECT * FROM customer_users WHERE id=?').bind(id).first();
   }
   phase='session';
   const responseHeaders=new Headers(clear);for(const [name,value] of Object.entries(await startSession(user)))responseHeaders.append(name,value);
