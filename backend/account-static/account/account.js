@@ -46,6 +46,7 @@
 
  function authMode(mode){
   if(authBusy)return;clearAuthSecrets();$('recover-code').value='';$('recover-message').textContent='';$('reset-message').textContent='';
+  $('social-login').hidden=!['login','register'].includes(mode);
   ['login','register','request-reset','recover'].forEach(name=>{$(name+'-form').hidden=name!==mode;});
   $('show-login').setAttribute('aria-pressed',String(mode==='login'));$('show-register').setAttribute('aria-pressed',String(mode==='register'));
  }

@@ -1,0 +1,22 @@
+'use strict';
+(()=>{
+ const message=document.getElementById('social-message'),status=new URLSearchParams(location.search).get('social');
+ const messages={failed:'Sign-in could not finish. Please try again or use email.',expired:'Your sign-in request expired. Please try again.',cancelled:'Sign-in was cancelled. You can try again.',unavailable:'This sign-in option is not connected yet. Please use email.',existing:'An email account already exists. Sign in with your password, then connect Google or Apple in My account → Security.',conflict:'That provider account is already connected to another account.',linked:'Your sign-in method is connected.',success:'Signed in successfully.'};
+ if(status){message.textContent=messages[status]||messages.failed;try{const saved=sessionStorage.getItem('zikap-social-return');sessionStorage.removeItem('zikap-social-return');if(saved){const params=new URLSearchParams(saved);params.set('social',status);history.replaceState(null,'',location.pathname+'?'+params+location.hash);}}catch{}}
+ let available={google:false,apple:false};
+ const controls=[...document.querySelectorAll('[data-social-provider]')];
+ async function refresh(){try{const r=await fetch('/account-api/oauth/providers',{cache:'no-store',credentials:'same-origin'});if(r.ok)available=await r.json();}catch{}for(const b of controls){b.dataset.ready=String(available[b.dataset.socialProvider]===true);b.title=available[b.dataset.socialProvider]?'Continue securely with '+b.dataset.socialProvider:'Not connected yet';}}
+ controls.forEach(b=>b.addEventListener('click',async()=>{
+  const provider=b.dataset.socialProvider,link=b.dataset.socialLink==='true',out=link?document.getElementById('social-link-message'):message;
+  if(!available[provider]){out.textContent='This sign-in option is not connected yet. Please use email for now.';return;}
+  const consent=document.getElementById('social-consent');if(!link&&!consent.checked){out.textContent='Please agree to store your account details before continuing.';consent.focus();return;}
+  controls.forEach(control=>control.disabled=true);out.textContent='Connecting securely…';
+  try{
+   const r=await fetch('/account-api/oauth/'+provider+'/start',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true,link}),signal:AbortSignal.timeout(15000)}),data=await r.json();if(!r.ok)throw Error(data.error||'Sign-in is unavailable.');
+   const target=new URL(data.url);if(target.origin!==(provider==='google'?'https://accounts.google.com':'https://appleid.apple.com'))throw Error('Unexpected sign-in address.');
+   try{sessionStorage.setItem('zikap-social-return',location.search);}catch{}
+   location.assign(target.href);
+  }catch(error){out.textContent=error.message;controls.forEach(control=>control.disabled=false);}
+ }));
+ refresh();
+})();

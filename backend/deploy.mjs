@@ -26,11 +26,12 @@ export async function deployWithRuntimeSecret({env=process.env,run=runWrangler,l
  if(env.EMAIL_SETTINGS){const email=emailSettings(env);if(!email.checks.settings||(email.enabled&&(!email.checks.sender||!email.checks.startAt)))throw new Error('EMAIL_SETTINGS needs valid notification settings before deployment.');secrets.EMAIL_SETTINGS=env.EMAIL_SETTINGS;}
  if(env.AI_FREE_PLAN_CONFIRMED!==undefined){if(!['true','false'].includes(env.AI_FREE_PLAN_CONFIRMED))throw new Error('AI_FREE_PLAN_CONFIRMED must be true or false. No deployment was started.');secrets.AI_FREE_PLAN_CONFIRMED=env.AI_FREE_PLAN_CONFIRMED;}
  else secrets.AI_FREE_PLAN_CONFIRMED='true'; // Owner confirmed Workers Free on 2026-11-07. Set the build override to false to disable.
+ for(const name of ['GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','APPLE_CLIENT_ID','APPLE_TEAM_ID','APPLE_KEY_ID','APPLE_PRIVATE_KEY'])if(env[name])secrets[name]=env[name];
  const config=JSON.parse(readFileSync(resolve(directory,'wrangler.jsonc'),'utf8'));
  if(config.name!=='zikap'||config.main!=='worker.mjs'||config.assets?.binding!=='ACCOUNT_ASSETS'||config.assets?.directory!=='./account-static'||config.assets?.run_worker_first!==true)throw new Error('Expected the zikap API Worker with main worker.mjs and its account assets binding. No deployment was started.');
  const adminConfig=JSON.parse(readFileSync(resolve(directory,'admin.wrangler.jsonc'),'utf8'));
  if(adminConfig.name!=='zikap-admin'||adminConfig.main!=='admin-worker.mjs'||adminConfig.assets?.binding!=='ADMIN_ASSETS'||adminConfig.services?.[0]?.service!=='zikap'||adminConfig.d1_databases?.[0]?.database_id!==config.d1_databases?.[0]?.database_id)throw new Error('Expected the separate zikap-admin Worker bound to the existing orders service and database. No deployment was started.');
- const childEnv={...env};for(const name of ['ADMIN_TOKEN','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','RESEND_API_KEY','EMAIL_SETTINGS','AI_FREE_PLAN_CONFIRMED'])delete childEnv[name];
+ const childEnv={...env};for(const name of ['ADMIN_TOKEN','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','RESEND_API_KEY','EMAIL_SETTINGS','AI_FREE_PLAN_CONFIRMED','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','APPLE_CLIENT_ID','APPLE_TEAM_ID','APPLE_KEY_ID','APPLE_PRIVATE_KEY'])delete childEnv[name];
  log('Applying the additive customer-account schema to the existing orders database.');
  await run(['d1','execute','zikap-orders','--remote','--file','./migrations/0002_customer_accounts.sql','--config','./wrangler.jsonc'],undefined,childEnv);
  log('Applying the additive Stripe payment-record schema.');
@@ -59,6 +60,8 @@ export async function deployWithRuntimeSecret({env=process.env,run=runWrangler,l
  await run(['d1','execute','zikap-orders','--remote','--file','./migrations/0014_support_requests.sql','--config','./wrangler.jsonc'],undefined,childEnv);
  log('Applying persistent owner AI controls.');
  await run(['d1','execute','zikap-orders','--remote','--file','./migrations/0015_ai_controls.sql','--config','./wrangler.jsonc'],undefined,childEnv);
+ log('Applying provider identities and short-lived social sign-in state.');
+ await run(['d1','execute','zikap-orders','--remote','--file','./migrations/0016_social_login.sql','--config','./wrangler.jsonc'],undefined,childEnv);
  log('Deploying the zikap API Worker with its explicit backend configuration.');
  await run(['deploy','--config','./wrangler.jsonc'],undefined,childEnv);
  log('Registering the existing build secret as an encrypted Worker runtime secret.');
