@@ -86,3 +86,10 @@ html[data-theme=dark] body.signed-in :is(.tool-number,.ai-availability-state){ba
 html[data-theme=dark] body.signed-in .ai-availability-state[data-state=ready]{background:#173f38!important;color:#b4ebd8!important;border-color:#396858}
 html[data-theme=dark] body.signed-in .ai-availability-state:is([data-state=paused],[data-state=customer-limit],[data-state=shared-limit]){background:#493719!important;color:#ffdfa1!important;border-color:#80633a}
 }
+@media screen {
+html[data-theme=dark] body.signed-in :is(.support-metrics>div,.support-ticket,.support-detail,.support-create,.support-status-editor,.support-detail .project-thread,.support-detail .thread-message){background:#132137!important;border-color:#344a68!important;color:#e5edf9!important}
+html[data-theme=dark] body.signed-in .support-ticket:hover,html[data-theme=dark] body.signed-in .support-ticket.selected{background:#203b60!important;border-color:#6aa8ff!important}
+html[data-theme=dark] body.signed-in :is(.support-ticket strong,.support-metrics strong,.support-detail .thread-meta strong){color:#edf4ff!important}
+html[data-theme=dark] body.signed-in :is(.support-ticket small,.support-topic,.support-unread,.support-detail .thread-meta){color:#b8cfea!important}
+html[data-theme=dark] body.signed-in :is(.support-state,.support-detail .thread-unread-label){background:#244775!important;color:#d3e7ff!important}
+}
