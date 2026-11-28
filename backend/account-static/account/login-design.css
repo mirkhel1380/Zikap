@@ -127,3 +127,8 @@ body:not(.signed-in)>footer{padding:10px 0 16px}
 @media screen {
 #auth .social-consent,#auth #register-form .check{font-size:14px;line-height:1.4}
 }
+@media screen {
+#auth .social-divider{color:#617087}
+#auth .social-divider:before,#auth .social-divider:after{background:#d7e2f0}
+body:not(.signed-in) .footer-policy-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px}
+}
